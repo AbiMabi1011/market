@@ -9,27 +9,38 @@ export default function CustomerProfile() {
     loyaltyPoints, 
     activeOrderTracking, 
     setActiveOrderTracking,
-    addToCart
+    addToCart,
+    t,
+    lp,
+    language
   } = useContext(AppContext);
 
-  const [points, setPoints] = useState(loyaltyPoints);
   const [vouchersRedeemed, setVouchersRedeemed] = useState([]);
 
   const redeemVoucher = (cost, voucherName) => {
     if (loyaltyPoints >= cost) {
-      // Reduct points
-      // For demo, we just simulate redeeming by keeping a local list of redeemed coupons
       setVouchersRedeemed(prev => [...prev, voucherName]);
-      // Note: we can adjust state loyaltyPoints in AppContext as well if desired
     }
   };
 
   const handleReorder = (order) => {
     order.items.forEach(item => {
-      // Add items back into cart
       addToCart(item, item.quantity);
     });
-    alert('All items from this order have been added to your shopping cart basket!');
+    alert(t('allAddedAlert'));
+  };
+
+  const getVoucherLabel = (name) => {
+    if (name === '10€ Off Store Voucher') {
+      return language === 'fr' ? "Bon d'achat de 10€" : (language === 'ta' ? '€10 தள்ளுபடி வவுச்சர்' : '10€ Off Store Voucher');
+    }
+    if (name === '20€ Off Grocery') {
+      return language === 'fr' ? "20€ de réduction Courses" : (language === 'ta' ? '€20 மளிகை தள்ளுபடி வவுச்சர்' : '20€ Off Grocery');
+    }
+    if (name === 'Free Premium Delivery Voucher') {
+      return language === 'fr' ? "Bon Livraison Express Gratuite" : (language === 'ta' ? 'இலவச பிரீமியம் டெலிவரி வவுச்சர்' : 'Free Premium Delivery Voucher');
+    }
+    return name;
   };
 
   return (
@@ -40,31 +51,31 @@ export default function CustomerProfile() {
         <div className="loyalty-profile-column">
           <div className="premium-vip-loyalty-card" style={{ background: `linear-gradient(135deg, #0F382B 0%, #1e4d3f 100%)` }}>
             <div className="card-top">
-              <span className="card-logo-text">EPICURE CLUB</span>
+              <span className="card-logo-text">{t('epicureClub')}</span>
               <span className="vip-badge" style={{ backgroundColor: userTier.color, color: '#111' }}>{userTier.name}</span>
             </div>
             
             <div className="points-display-row">
               <div>
-                <span className="points-label">REDEEMABLE BALANCE</span>
+                <span className="points-label">{t('redeemBalance')}</span>
                 <div className="points-number">{loyaltyPoints} <span className="pts-lbl">pts</span></div>
               </div>
               <Award size={48} color={userTier.color} className="card-icon-glow" />
             </div>
 
             <div className="card-tier-benefits">
-              <h4>Active VIP Benefits:</h4>
+              <h4>{t('vipBenefits')}</h4>
               <ul>
-                <li>✨ {userTier.discount > 0 ? `${userTier.discount * 100}% discount applied to everything` : 'Deductions apply on tier upgrades'}</li>
-                <li>🚚 Free 1-Hour Premium Express Delivery over €50</li>
-                <li>🍓 Early booking slots for seasonal fresh arrivals</li>
+                <li>✨ {userTier.discount > 0 ? t('vipBenefitDiscount', { discount: userTier.discount * 100 }) : t('vipBenefitUpgrade')}</li>
+                <li>🚚 {t('vipBenefitDelivery')}</li>
+                <li>🍓 {t('vipBenefitBooking')}</li>
               </ul>
             </div>
           </div>
 
           {/* Vouchers Section */}
           <div className="loyalty-vouchers-card">
-            <h3>Redeem Loyalty Point Vouchers</h3>
+            <h3>{t('redeemVouchersHeader')}</h3>
             <div className="vouchers-list">
               {[
                 { name: '10€ Off Store Voucher', cost: 200, code: 'EPIC10' },
@@ -77,18 +88,21 @@ export default function CustomerProfile() {
                 return (
                   <div key={voucher.name} className="voucher-item-row">
                     <div className="voucher-details">
-                      <h4>{voucher.name}</h4>
-                      <span>Costs {voucher.cost} points &bull; Code: <strong>{isRedeemed ? voucher.code : '••••••'}</strong></span>
+                      <h4>{getVoucherLabel(voucher.name)}</h4>
+                      <span>
+                        {t('pointsLabel', { points: voucher.cost })}
+                        <strong>{isRedeemed ? voucher.code : '••••••'}</strong>
+                      </span>
                     </div>
                     {isRedeemed ? (
-                      <span className="voucher-tag redeemed">Active: {voucher.code}</span>
+                      <span className="voucher-tag redeemed">{t('voucherCodeActive', { code: voucher.code })}</span>
                     ) : (
                       <button 
                         className={`btn btn-secondary btn-small ${!canRedeem ? 'disabled' : ''}`}
                         onClick={() => canRedeem && redeemVoucher(voucher.cost, voucher.name)}
                         disabled={!canRedeem}
                       >
-                        Redeem
+                        {t('redeemBtn')}
                       </button>
                     )}
                   </div>
@@ -106,14 +120,14 @@ export default function CustomerProfile() {
             <div className="live-order-tracker-card fade-in">
               <div className="tracker-header">
                 <div>
-                  <span className="tracker-tag">LIVE SHIPMENT TRACKING</span>
-                  <h3>Track Order #{activeOrderTracking.id}</h3>
+                  <span className="tracker-tag">{t('liveTracking')}</span>
+                  <h3>{t('trackOrderHeader', { id: activeOrderTracking.id })}</h3>
                 </div>
                 <button 
                   className="btn btn-secondary btn-small"
                   onClick={() => setActiveOrderTracking(null)}
                 >
-                  Close Tracker
+                  {t('closeTracker')}
                 </button>
               </div>
 
@@ -127,7 +141,9 @@ export default function CustomerProfile() {
                       </div>
                       <div className="tracker-step-details">
                         <span className="step-label">{step.label}</span>
-                        <span className="step-time">{step.time ? step.time : 'Pending'}</span>
+                        <span className="step-time">
+                          {step.time ? step.time : (language === 'fr' ? 'En attente' : (language === 'ta' ? 'காத்திருக்கிறது' : 'Pending'))}
+                        </span>
                       </div>
                     </div>
                   );
@@ -137,7 +153,7 @@ export default function CustomerProfile() {
               <div className="tracker-helpful-tip">
                 <Sparkles size={16} color="#C5A059" />
                 <span>
-                  <strong>Developer Tip:</strong> Go to the <strong>Admin Panel</strong> in the header navigation, click <strong>Customer Orders</strong>, and click <strong>Advance Status</strong>. Watch this tracking timeline update live!
+                  {t('devTip')}
                 </span>
               </div>
             </div>
@@ -145,12 +161,12 @@ export default function CustomerProfile() {
 
           {/* Past Orders list */}
           <div className="past-orders-section-card">
-            <h3>Your Purchase History ({orders.length})</h3>
+            <h3>{t('purchaseHistory', { count: orders.length })}</h3>
             
             {orders.length === 0 ? (
               <div className="empty-orders-view">
                 <Package size={36} color="#999" />
-                <p>You have not placed any orders yet. Add items to your basket and complete checkout.</p>
+                <p>{t('emptyOrders')}</p>
               </div>
             ) : (
               <div className="past-orders-list">
@@ -158,7 +174,7 @@ export default function CustomerProfile() {
                   <div key={order.id} className="past-order-row-item">
                     <div className="row-top">
                       <div>
-                        <span className="past-order-id">Order ID: <strong>{order.id}</strong></span>
+                        <span className="past-order-id">{t('orderIdLabel')} <strong>{order.id}</strong></span>
                         <span className="past-order-date">{order.date}</span>
                       </div>
                        <span className="past-order-price">€{order.totals.total.toFixed(2)}</span>
@@ -168,13 +184,13 @@ export default function CustomerProfile() {
                       <div className="past-order-items-preview">
                         {order.items.map(item => (
                           <span key={item.id} className="preview-chip">
-                            {item.quantity}x {item.name}
+                            {item.quantity}x {lp(item.name)}
                           </span>
                         ))}
                       </div>
                       <div className="past-order-delivery">
                         <MapPin size={12} style={{ marginRight: '4px' }} />
-                        <span>Delivered to {order.deliveryDetails.address} ({order.deliveryDetails.type})</span>
+                        <span>{t('deliveredTo', { address: order.deliveryDetails.address, type: order.deliveryDetails.type })}</span>
                       </div>
                     </div>
 
@@ -183,14 +199,14 @@ export default function CustomerProfile() {
                         className="btn btn-secondary btn-small"
                         onClick={() => setActiveOrderTracking(order)}
                       >
-                        Track Status
+                        {t('trackStatusBtn')}
                       </button>
                       <button 
                         className="btn btn-primary btn-small"
                         onClick={() => handleReorder(order)}
                       >
                         <ShoppingCart size={12} style={{ marginRight: '4px' }} />
-                        Reorder Basket Items
+                        {t('reorderBtn')}
                       </button>
                     </div>
                   </div>

@@ -3,7 +3,7 @@ import { AppContext } from '../context/AppContext';
 import { CreditCard, Truck, Calendar, ShieldCheck, CheckCircle2, ChevronRight, Lock } from 'lucide-react';
 
 export default function Checkout() {
-  const { cart, userTier, placeOrder, setView } = useContext(AppContext);
+  const { cart, userTier, placeOrder, setView, t, lp, language } = useContext(AppContext);
 
   const [step, setStep] = useState(1); // 1: Delivery, 2: Payment
 
@@ -24,9 +24,9 @@ export default function Checkout() {
   if (cart.length === 0 && step !== 3) {
     return (
       <div className="container checkout-empty-state">
-        <h2>Your Basket is Empty</h2>
-        <p>You cannot checkout with an empty shopping cart.</p>
-        <button className="btn btn-primary" onClick={() => setView('shop')}>Return to Shop</button>
+        <h2>{t('emptyCheckoutTitle')}</h2>
+        <p>{t('emptyCheckoutDesc')}</p>
+        <button className="btn btn-primary" onClick={() => setView('shop')}>{t('returnToShop')}</button>
       </div>
     );
   }
@@ -50,7 +50,7 @@ export default function Checkout() {
       address,
       city,
       zip,
-      type: deliveryType === 'express' ? '1-Hour Express' : `Scheduled (${deliverySlot})`
+      type: deliveryType === 'express' ? t('oneHourExpress') : `${t('scheduledSlot')} (${getSlotLabel(deliverySlot)})`
     };
 
     const paymentDetails = {
@@ -109,6 +109,24 @@ export default function Checkout() {
     return 'Premium Pay';
   };
 
+  const getSlotLabel = (slot) => {
+    if (language === 'fr') {
+      if (slot === '08:00 AM - 10:00 AM') return '08h00 - 10h00';
+      if (slot === '10:00 AM - 12:00 PM') return '10h00 - 12h00';
+      if (slot === '02:00 PM - 04:00 PM') return '14h00 - 16h00';
+      if (slot === '04:00 PM - 06:00 PM') return '16h00 - 18h00';
+      if (slot === '06:00 PM - 08:00 PM') return '18h00 - 20h00';
+    }
+    if (language === 'ta') {
+      if (slot === '08:00 AM - 10:00 AM') return 'காலை 08:00 - 10:00';
+      if (slot === '10:00 AM - 12:00 PM') return 'காலை 10:00 - மதியம் 12:00';
+      if (slot === '02:00 PM - 04:00 PM') return 'மதியம் 02:00 - மாலை 04:00';
+      if (slot === '04:00 PM - 06:00 PM') return 'மாலை 04:00 - 06:00';
+      if (slot === '06:00 PM - 08:00 PM') return 'மாலை 06:00 - இரவு 08:00';
+    }
+    return slot;
+  };
+
   return (
     <div className="checkout-page-container container fade-in">
       <div className="checkout-wizard-layout">
@@ -118,12 +136,12 @@ export default function Checkout() {
           <div className="checkout-headers-row">
             <div className={`step-tab ${step === 1 ? 'active' : ''}`} onClick={() => setStep(1)}>
               <span className="step-num">1</span>
-              <span>Delivery Scheduling</span>
+              <span>{t('deliveryScheduling')}</span>
             </div>
             <ChevronRight size={16} className="step-arrow-divider" />
             <div className={`step-tab ${step === 2 ? 'active' : ''}`}>
               <span className="step-num">2</span>
-              <span>Secure Payment</span>
+              <span>{t('securePayment')}</span>
             </div>
           </div>
 
@@ -132,45 +150,45 @@ export default function Checkout() {
             <form onSubmit={handleNextStep} className="checkout-step-form slide-in-right">
               <h3 className="checkout-section-title">
                 <Truck size={20} style={{ marginRight: '8px' }} />
-                Where should we deliver?
+                {t('whereDeliver')}
               </h3>
 
               <div className="form-grid">
                 <div className="form-group full-width">
-                  <label>Street Address</label>
+                  <label>{t('streetAddress')}</label>
                   <input 
                     type="text" 
                     value={address} 
                     onChange={e => setAddress(e.target.value)} 
                     required 
-                    placeholder="Enter street address"
+                    placeholder="12 Rue de la Paix"
                   />
                 </div>
                 <div className="form-group">
-                  <label>City</label>
+                  <label>{t('cityLabel')}</label>
                   <input 
                     type="text" 
                     value={city} 
                     onChange={e => setCity(e.target.value)} 
                     required 
-                    placeholder="San Francisco"
+                    placeholder="Paris"
                   />
                 </div>
                 <div className="form-group">
-                  <label>ZIP / Postal Code</label>
+                  <label>{t('zipCode')}</label>
                   <input 
                     type="text" 
                     value={zip} 
                     onChange={e => setZip(e.target.value)} 
                     required 
-                    placeholder="94105"
+                    placeholder="75002"
                   />
                 </div>
               </div>
 
               <h3 className="checkout-section-title" style={{ marginTop: '30px' }}>
                 <Calendar size={20} style={{ marginRight: '8px' }} />
-                Select Delivery Speed & Slot
+                {t('selectDeliverySpeed')}
               </h3>
 
               <div className="delivery-options-grid">
@@ -179,10 +197,10 @@ export default function Checkout() {
                   onClick={() => setDeliveryType('express')}
                 >
                   <div className="option-header">
-                    <span className="option-title">1-Hour Express Delivery</span>
-                    <span className="option-price">{deliveryFee === 0 ? 'FREE' : `€${deliveryFee}`}</span>
+                    <span className="option-title">{t('oneHourExpress')}</span>
+                    <span className="option-price">{deliveryFee === 0 ? t('free') : `€${deliveryFee}`}</span>
                   </div>
-                  <p className="option-desc">Our courier departs immediately with fresh insulation bags. Arrival within 60 minutes.</p>
+                  <p className="option-desc">{t('expressDesc')}</p>
                 </div>
 
                 <div 
@@ -190,16 +208,16 @@ export default function Checkout() {
                   onClick={() => setDeliveryType('scheduled')}
                 >
                   <div className="option-header">
-                    <span className="option-title">Scheduled Delivery Slot</span>
-                    <span className="option-price">FREE</span>
+                    <span className="option-title">{t('scheduledSlot')}</span>
+                    <span className="option-price">{t('free')}</span>
                   </div>
-                  <p className="option-desc">Pick a specific time slot later today or tomorrow. Fits around your busy calendar.</p>
+                  <p className="option-desc">{t('scheduledDesc')}</p>
                 </div>
               </div>
 
               {deliveryType === 'scheduled' && (
                 <div className="scheduled-slots-picker fade-in">
-                  <label>Select Delivery Window:</label>
+                  <label>{t('selectDeliveryWindow')}</label>
                   <div className="slots-grid">
                     {[
                       '08:00 AM - 10:00 AM',
@@ -214,7 +232,7 @@ export default function Checkout() {
                         className={`slot-chip ${deliverySlot === slot ? 'active' : ''}`}
                         onClick={() => setDeliverySlot(slot)}
                       >
-                        {slot}
+                        {getSlotLabel(slot)}
                       </button>
                     ))}
                   </div>
@@ -222,7 +240,7 @@ export default function Checkout() {
               )}
 
               <button type="submit" className="btn btn-primary btn-large step-submit-btn">
-                Continue to Payment
+                {t('continueToPayment')}
               </button>
             </form>
           ) : (
@@ -230,7 +248,7 @@ export default function Checkout() {
             <form onSubmit={handlePlaceOrderSubmit} className="checkout-step-form slide-in-right">
               <h3 className="checkout-section-title">
                 <Lock size={20} style={{ marginRight: '8px' }} />
-                Secure Card Payment
+                {t('secureCardPayment')}
               </h3>
 
               {/* Interactive Credit Card Widget */}
@@ -247,11 +265,11 @@ export default function Checkout() {
                     </div>
                     <div className="card-bottom-row">
                       <div className="card-holder-display">
-                        <span className="lbl">CARDHOLDER</span>
+                        <span className="lbl">{t('cardholder')}</span>
                         <span className="val">{cardHolder.toUpperCase()}</span>
                       </div>
                       <div className="card-expiry-display">
-                        <span className="lbl">EXPIRES</span>
+                        <span className="lbl">{t('expires')}</span>
                         <span className="val">{cardExpiry || 'MM/YY'}</span>
                       </div>
                     </div>
@@ -262,7 +280,7 @@ export default function Checkout() {
                     <div className="card-magnetic-strip"></div>
                     <div className="card-cvv-strip">
                       <span className="cvv-val">{cardCvv || '•••'}</span>
-                      <span className="cvv-lbl">CVV</span>
+                      <span className="cvv-lbl">{t('cvv')}</span>
                     </div>
                     <div className="card-back-branding">
                       <span>Food City Express Pay System</span>
@@ -274,7 +292,7 @@ export default function Checkout() {
               {/* Form Input fields */}
               <div className="form-grid">
                 <div className="form-group full-width">
-                  <label>Cardholder Name</label>
+                  <label>{t('cardholderName')}</label>
                   <input 
                     type="text" 
                     value={cardHolder} 
@@ -285,7 +303,7 @@ export default function Checkout() {
                   />
                 </div>
                 <div className="form-group full-width">
-                  <label>Card Number</label>
+                  <label>{t('cardNumber')}</label>
                   <input 
                     type="text" 
                     value={cardNumber} 
@@ -296,7 +314,7 @@ export default function Checkout() {
                   />
                 </div>
                 <div className="form-group">
-                  <label>Expiration Date</label>
+                  <label>{t('cardExpiryLabel')}</label>
                   <input 
                     type="text" 
                     value={cardExpiry} 
@@ -307,7 +325,7 @@ export default function Checkout() {
                   />
                 </div>
                 <div className="form-group">
-                  <label>CVV Code</label>
+                  <label>{t('cardCvvLabel')}</label>
                   <input 
                     type="password" 
                     value={cardCvv} 
@@ -322,15 +340,15 @@ export default function Checkout() {
 
               <div className="security-assure-note">
                 <ShieldCheck size={16} />
-                <span>Your details are encrypted. 256-bit bank grade security transaction.</span>
+                <span>{t('encryptNote')}</span>
               </div>
 
               <div className="checkout-actions-row">
                 <button type="button" className="btn btn-secondary" onClick={() => setStep(1)}>
-                  Back
+                  {t('backBtn')}
                 </button>
                 <button type="submit" className="btn btn-primary btn-large">
-                  Authorize & Place Order - €{total.toFixed(2)}
+                  {t('authorizeOrder', { price: total.toFixed(2) })}
                 </button>
               </div>
             </form>
@@ -340,13 +358,13 @@ export default function Checkout() {
         {/* Right Column: Order Summary Basket */}
         <div className="checkout-summary-column">
           <div className="checkout-summary-card">
-            <h4>Order Summary</h4>
+            <h4>{t('orderSummary')}</h4>
             <div className="checkout-summary-items-list">
               {cart.map(item => (
                 <div key={item.id} className="summary-item-row">
                   <div className="item-info">
                     <span className="item-qty">{item.quantity}x</span>
-                    <span className="item-name">{item.name}</span>
+                    <span className="item-name">{lp(item.name)}</span>
                   </div>
                   <span className="item-total-price">€{(item.price * item.quantity).toFixed(2)}</span>
                 </div>
@@ -357,27 +375,27 @@ export default function Checkout() {
 
             <div className="summary-prices">
               <div className="price-row">
-                <span>Items Subtotal</span>
+                <span>{t('itemsSubtotal')}</span>
                 <span>€{subtotal.toFixed(2)}</span>
               </div>
               {userTier.discount > 0 && (
                 <div className="price-row discount-row">
-                  <span>{userTier.name} Discount (-{userTier.discount * 100}%)</span>
+                  <span>{userTier.name} {t('vipDiscount')} (-{userTier.discount * 100}%)</span>
                   <span>-€{vipDiscountAmount.toFixed(2)}</span>
                 </div>
               )}
               <div className="price-row">
-                <span>Delivery Fee</span>
-                <span>{deliveryFee === 0 ? 'FREE' : `€${deliveryFee}`}</span>
+                <span>{t('deliveryFeeLabel')}</span>
+                <span>{deliveryFee === 0 ? t('free') : `€${deliveryFee}`}</span>
               </div>
               <div className="price-row total-row">
-                <span>Total Amount</span>
+                <span>{t('totalAmount')}</span>
                 <span>€{total.toFixed(2)}</span>
               </div>
             </div>
 
             <div className="summary-loyalty-earned">
-              🎁 Placing this order earns you <strong>{Math.floor(total)} loyalty points</strong>.
+              🎁 {t('loyaltyEarnNote', { points: Math.floor(total) })}
             </div>
           </div>
         </div>

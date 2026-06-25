@@ -9,7 +9,8 @@ import {
   Award, 
   Settings, 
   ChevronDown, 
-  Leaf 
+  Leaf,
+  Globe
 } from 'lucide-react';
 
 export default function Navbar({ onOpenCart }) {
@@ -24,11 +25,16 @@ export default function Navbar({ onOpenCart }) {
     loyaltyPoints, 
     userTier,
     products,
-    setSelectedProduct
+    setSelectedProduct,
+    language,
+    setLanguage,
+    t,
+    lp
   } = useContext(AppContext);
 
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
   const [showSearchSuggestions, setShowSearchSuggestions] = useState(false);
+  const [showLangDropdown, setShowLangDropdown] = useState(false);
 
   const cartItemsCount = cart.reduce((acc, item) => acc + item.quantity, 0);
 
@@ -39,11 +45,10 @@ export default function Navbar({ onOpenCart }) {
     }
   };
 
-  // Find 5 top matching products for instant search suggestions
   const searchSuggestions = searchQuery.trim() !== ''
     ? products.filter(p => 
-        p.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-        p.category.toLowerCase().includes(searchQuery.toLowerCase())
+        lp(p.name).toLowerCase().includes(searchQuery.toLowerCase()) || 
+        lp(p.category).toLowerCase().includes(searchQuery.toLowerCase())
       ).slice(0, 5)
     : [];
 
@@ -56,10 +61,17 @@ export default function Navbar({ onOpenCart }) {
   return (
     <header className="navbar-container">
       <div className="navbar-top-banner">
-        <span>✨ 1-Hour Premium Express Delivery Available in Your Area &bull; Free Delivery over €50</span>
+        <span>{t('expressDeliveryBanner')}</span>
         <div className="loyalty-banner-indicator" onClick={() => setView('profile')}>
           <Award size={14} color={userTier.color} className="bounce-animation" />
-          <span>{userTier.name} ({loyaltyPoints} pts) &bull; <strong>{userTier.discount > 0 ? `${userTier.discount * 100}% Off Everything` : 'Earn Points for VIP Discounts'}</strong></span>
+          <span>
+            {userTier.name} ({loyaltyPoints} pts) &bull;{' '}
+            <strong>
+              {userTier.discount > 0 
+                ? `-${userTier.discount * 100}% ${t('loyaltyBannerDiscount')}` 
+                : t('loyaltyBannerEarn')}
+            </strong>
+          </span>
         </div>
       </div>
 
@@ -71,7 +83,9 @@ export default function Navbar({ onOpenCart }) {
           </div>
           <div className="logo-text">
             <span className="brand-title">FOOD CITY</span>
-            <span className="brand-subtitle">France Online</span>
+            <span className="brand-subtitle">
+              {language === 'fr' ? 'France en Ligne' : (language === 'ta' ? 'பிரான்ஸ் ஆன்லைன்' : 'France Online')}
+            </span>
           </div>
         </div>
 
@@ -81,7 +95,7 @@ export default function Navbar({ onOpenCart }) {
             <Search className="search-icon" size={18} />
             <input 
               type="text" 
-              placeholder="Search gourmet cheeses, organic berries, Wagyu ribeye..." 
+              placeholder={t('searchPlaceholder')} 
               value={searchQuery}
               onChange={handleSearchChange}
               onFocus={() => setShowSearchSuggestions(true)}
@@ -95,23 +109,23 @@ export default function Navbar({ onOpenCart }) {
           {/* Search Autocomplete Dropdown */}
           {showSearchSuggestions && searchSuggestions.length > 0 && (
             <div className="search-suggestions-dropdown fade-in">
-              <div className="suggestion-title">Matching Gourmet Products</div>
+              <div className="suggestion-title">{t('matchingProducts')}</div>
               {searchSuggestions.map(product => (
                 <div 
                   key={product.id} 
                   className="suggestion-item"
                   onMouseDown={() => handleSuggestionClick(product)}
                 >
-                  <img src={product.image} alt={product.name} className="suggestion-thumb" />
+                  <img src={product.image} alt={lp(product.name)} className="suggestion-thumb" />
                   <div className="suggestion-details">
-                    <span className="suggestion-name">{product.name}</span>
-                    <span className="suggestion-cat">{product.category} &bull; {product.weight}</span>
+                    <span className="suggestion-name">{lp(product.name)}</span>
+                    <span className="suggestion-cat">{lp(product.category)} &bull; {lp(product.weight)}</span>
                   </div>
-                  <span className="suggestion-price">${product.price.toFixed(2)}</span>
+                  <span className="suggestion-price">€{product.price.toFixed(2)}</span>
                 </div>
               ))}
               <div className="suggestion-footer" onMouseDown={() => { setView('shop'); setShowSearchSuggestions(false); }}>
-                Press Enter to view all matches...
+                {t('pressEnterResults')}
               </div>
             </div>
           )}
@@ -123,33 +137,68 @@ export default function Navbar({ onOpenCart }) {
             className={`nav-link ${view === 'home' ? 'active' : ''}`}
             onClick={() => setView('home')}
           >
-            Home
+            {t('home')}
           </button>
           <button 
             className={`nav-link ${view === 'shop' ? 'active' : ''}`}
             onClick={() => { setSearchQuery(''); setView('shop'); }}
           >
-            Shop
+            {t('shop')}
           </button>
           <button 
             className={`nav-link ${view === 'profile' ? 'active' : ''}`}
             onClick={() => setView('profile')}
           >
-            My Orders
+            {t('myOrders')}
           </button>
           <button 
             className="nav-link admin-link-button"
             onClick={() => setView('admin')}
           >
             <Settings size={14} style={{ marginRight: '4px' }} />
-            Admin Panel
+            {t('administration')}
           </button>
         </nav>
 
         {/* Icon Toolbar */}
         <div className="navbar-toolbar">
+          {/* Language Selector */}
+          <div className="profile-menu-container" style={{ position: 'relative' }}>
+            <button 
+              className="toolbar-btn" 
+              onClick={() => setShowLangDropdown(!showLangDropdown)}
+              title="Change Language"
+            >
+              <Globe size={20} />
+              <span style={{ fontSize: '11px', fontWeight: 'bold', marginLeft: '2px' }}>{language.toUpperCase()}</span>
+            </button>
+
+            {showLangDropdown && (
+              <div className="profile-dropdown-menu fade-in" style={{ right: 0, minWidth: '120px' }}>
+                <button 
+                  className={`dropdown-item ${language === 'en' ? 'active' : ''}`} 
+                  onClick={() => { setLanguage('en'); setShowLangDropdown(false); }}
+                >
+                  🇬🇧 English
+                </button>
+                <button 
+                  className={`dropdown-item ${language === 'fr' ? 'active' : ''}`} 
+                  onClick={() => { setLanguage('fr'); setShowLangDropdown(false); }}
+                >
+                  🇫🇷 Français
+                </button>
+                <button 
+                  className={`dropdown-item ${language === 'ta' ? 'active' : ''}`} 
+                  onClick={() => { setLanguage('ta'); setShowLangDropdown(false); }}
+                >
+                  🇮🇳 தமிழ்
+                </button>
+              </div>
+            )}
+          </div>
+
           {/* Theme Toggle */}
-          <button className="toolbar-btn" onClick={toggleTheme} title="Toggle Theme">
+          <button className="toolbar-btn" onClick={toggleTheme} title={t('changeTheme')}>
             {theme === 'dark' ? <Sun size={20} className="spin-hover" /> : <Moon size={20} className="spin-hover" />}
           </button>
 
@@ -168,7 +217,7 @@ export default function Navbar({ onOpenCart }) {
                 <div className="user-profile-summary">
                   <div className="avatar-placeholder">U</div>
                   <div className="user-text">
-                    <div className="user-name">Food City Customer</div>
+                    <div className="user-name">{t('clientSummary')}</div>
                     <div className="user-email">service.client@foodcity.fr</div>
                   </div>
                 </div>
@@ -179,14 +228,14 @@ export default function Navbar({ onOpenCart }) {
                   </div>
                   <div className="tier-desc">
                     {userTier.discount > 0 
-                      ? `${userTier.discount * 100}% Discount Applied` 
-                      : 'Accumulate points for VIP tiers'}
+                      ? `-${userTier.discount * 100}% ${t('loyaltyBannerDiscount')}` 
+                      : t('loyaltyBannerEarn')}
                   </div>
                   {userTier.pointsToNext > 0 && (
                     <div className="tier-progress-section">
                       <div className="tier-progress-text">
                         <span>{loyaltyPoints} / {loyaltyPoints + userTier.pointsToNext} pts</span>
-                        <span>{userTier.pointsToNext} to next tier</span>
+                        <span>{userTier.pointsToNext} {t('pointsToNextLevel')}</span>
                       </div>
                       <div className="tier-progress-bar-bg">
                         <div 
@@ -199,13 +248,13 @@ export default function Navbar({ onOpenCart }) {
                 </div>
                 <div className="dropdown-divider"></div>
                 <button className="dropdown-item" onClick={() => { setView('profile'); setShowProfileDropdown(false); }}>
-                  Order History & Tracking
+                  {t('orderHistoryTracking')}
                 </button>
                 <button className="dropdown-item" onClick={() => { setView('profile'); setShowProfileDropdown(false); }}>
-                  Loyalty Vouchers
+                  {t('loyaltyVouchers')}
                 </button>
                 <button className="dropdown-item" onClick={() => { setView('admin'); setShowProfileDropdown(false); }}>
-                  Store Inventory Manager
+                  {t('inventoryProductAdmin')}
                 </button>
               </div>
             )}

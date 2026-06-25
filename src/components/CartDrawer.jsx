@@ -8,7 +8,10 @@ export default function CartDrawer({ isOpen, onClose }) {
     updateCartQty, 
     removeFromCart, 
     userTier, 
-    setView 
+    setView,
+    t,
+    lp,
+    language
   } = useContext(AppContext);
 
   if (!isOpen) return null;
@@ -32,7 +35,7 @@ export default function CartDrawer({ isOpen, onClose }) {
       <div className="cart-drawer-container slide-in-left" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
         <div className="cart-drawer-header">
-          <h3>Your Gourmet Basket ({cart.reduce((sum, i) => sum + i.quantity, 0)})</h3>
+          <h3>{t('yourBasket', { count: cart.reduce((sum, i) => sum + i.quantity, 0) })}</h3>
           <button className="cart-close-btn" onClick={onClose}>
             <X size={20} />
           </button>
@@ -43,11 +46,11 @@ export default function CartDrawer({ isOpen, onClose }) {
           <div className="shipping-progress-card">
             {amountNeededForFree > 0 ? (
               <p className="shipping-progress-text">
-                Add <strong>€{amountNeededForFree.toFixed(2)}</strong> more for <strong>Free 1-Hour Delivery</strong>
+                {t('addMoreForFree', { amount: amountNeededForFree.toFixed(2) })}
               </p>
             ) : (
               <p className="shipping-progress-text text-success">
-                ✨ You have unlocked <strong>Free 1-Hour Premium Delivery</strong>!
+                {t('unlockedFree')}
               </p>
             )}
             <div className="progress-bar-bg">
@@ -64,29 +67,29 @@ export default function CartDrawer({ isOpen, onClose }) {
           {cart.length === 0 ? (
             <div className="empty-cart-state">
               <div className="empty-cart-icon">🛒</div>
-              <h4>Your basket is empty</h4>
-              <p>Explore our premium catalog to add organic produce and gourmet treats.</p>
+              <h4>{t('basketEmpty')}</h4>
+              <p>{t('exploreCatalog')}</p>
               <button 
                 className="btn btn-primary" 
                 onClick={() => { setView('shop'); onClose(); }}
                 style={{ marginTop: '20px' }}
               >
-                Start Shopping
+                {t('startShopping')}
               </button>
             </div>
           ) : (
             cart.map(item => (
               <div key={item.id} className="cart-item-card">
-                <img src={item.image} alt={item.name} className="cart-item-thumb" />
+                <img src={item.image} alt={lp(item.name)} className="cart-item-thumb" />
                 
                 <div className="cart-item-details">
-                  <span className="cart-item-cat">{item.category}</span>
-                  <h4 className="cart-item-name">{item.name}</h4>
-                  <span className="cart-item-weight">{item.weight}</span>
+                  <span className="cart-item-cat">{lp(item.category)}</span>
+                  <h4 className="cart-item-name">{lp(item.name)}</h4>
+                  <span className="cart-item-weight">{lp(item.weight)}</span>
                   
                   {item.recipeDiscount && (
                     <span className="recipe-kit-discount-pill">
-                      Recipe Kit Discount (-{item.recipeDiscount}%)
+                      {t('savePercent', { discount: item.recipeDiscount })}
                     </span>
                   )}
 
@@ -113,7 +116,7 @@ export default function CartDrawer({ isOpen, onClose }) {
                   </span>
                   {item.quantity > 1 && (
                     <span className="cart-item-unit-price">
-                      €{item.price.toFixed(2)} / ea
+                      €{item.price.toFixed(2)} / {language === 'fr' ? 'u' : (language === 'ta' ? 'ஒன்று' : 'ea')}
                     </span>
                   )}
                 </div>
@@ -127,41 +130,41 @@ export default function CartDrawer({ isOpen, onClose }) {
           <div className="cart-drawer-footer">
             <div className="summary-details">
               <div className="summary-row">
-                <span>Subtotal</span>
+                <span>{t('subtotal')}</span>
                 <span>€{subtotal.toFixed(2)}</span>
               </div>
 
               {userTier.discount > 0 && (
                 <div className="summary-row text-gold">
-                  <span>{userTier.name} Discount (-{userTier.discount * 100}%)</span>
+                  <span>{userTier.name} {t('vipDiscount')} (-{userTier.discount * 100}%)</span>
                   <span>-€{vipDiscountAmount.toFixed(2)}</span>
                 </div>
               )}
 
               <div className="summary-row">
-                <span>1-Hour Premium Delivery</span>
-                <span>{deliveryFee === 0 ? 'FREE' : `€${deliveryFee.toFixed(2)}`}</span>
+                <span>{t('deliveryFee')}</span>
+                <span>{deliveryFee === 0 ? t('free') : `€${deliveryFee.toFixed(2)}`}</span>
               </div>
 
               <div className="summary-divider"></div>
 
               <div className="summary-row total-row">
-                <span>Estimated Total</span>
+                <span>{t('estimatedTotal')}</span>
                 <span>€{total.toFixed(2)}</span>
               </div>
 
               <div className="loyalty-estimate-banner">
-                <span>🌱 Order earns <strong>{Math.floor(total)} Loyalty Points</strong></span>
+                <span>{t('orderEarnsLoyalty', { points: Math.floor(total) })}</span>
               </div>
             </div>
 
             <div className="cart-secure-checkout-hint">
               <ShieldCheck size={14} />
-              <span>Secure checkout. Eco-friendly packaging included.</span>
+              <span>{t('secureCheckoutHint')}</span>
             </div>
 
             <button className="btn btn-primary btn-large checkout-btn" onClick={handleCheckoutClick}>
-              <span>Proceed to Checkout</span>
+              <span>{t('proceedToCheckout')}</span>
               <ArrowRight size={18} />
             </button>
           </div>

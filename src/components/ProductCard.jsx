@@ -1,9 +1,9 @@
 import React, { useContext, useState } from 'react';
 import { AppContext } from '../context/AppContext';
-import { Star, Plus, Eye, ShoppingCart } from 'lucide-react';
+import { Star, Plus, Eye } from 'lucide-react';
 
 export default function ProductCard({ product }) {
-  const { addToCart, setSelectedProduct } = useContext(AppContext);
+  const { addToCart, setSelectedProduct, lp, t } = useContext(AppContext);
   const [added, setAdded] = useState(false);
 
   const discountPercent = product.originalPrice 
@@ -21,18 +21,18 @@ export default function ProductCard({ product }) {
     <div className="product-card fade-in" onClick={() => setSelectedProduct(product)}>
       {/* Badges */}
       <div className="product-badges">
-        {product.organic && <span className="badge-tag organic-tag">Organic</span>}
+        {product.organic && <span className="badge-tag organic-tag">{t('organicBadge')}</span>}
         {discountPercent > 0 && <span className="badge-tag discount-tag">-{discountPercent}%</span>}
-        {product.stock === 0 && <span className="badge-tag out-of-stock-tag">Out of Stock</span>}
+        {product.stock === 0 && <span className="badge-tag out-of-stock-tag">{t('outOfStockBadge')}</span>}
       </div>
 
       {/* Image Container */}
       <div className="product-card-image-wrapper">
-        <img src={product.image} alt={product.name} className="product-card-image" loading="lazy" />
+        <img src={product.image} alt={lp(product.name)} className="product-card-image" loading="lazy" />
         <div className="product-card-overlay">
           <button 
             className="card-icon-btn" 
-            title="Quick View"
+            title={t('quickView')}
             onClick={(e) => {
               e.stopPropagation();
               setSelectedProduct(product);
@@ -45,8 +45,8 @@ export default function ProductCard({ product }) {
 
       {/* Details */}
       <div className="product-card-info">
-        <span className="product-card-category">{product.category}</span>
-        <h3 className="product-card-title">{product.name}</h3>
+        <span className="product-card-category">{lp(product.category)}</span>
+        <h3 className="product-card-title">{lp(product.name)}</h3>
         
         <div className="product-card-rating">
           <div className="stars-wrapper">
@@ -62,7 +62,9 @@ export default function ProductCard({ product }) {
           <span className="rating-text">({product.reviewsCount})</span>
         </div>
 
-        <div className="product-card-weight">{product.weight} &bull; Origin: {product.origin}</div>
+        <div className="product-card-weight">
+          {lp(product.weight)} &bull; {t('origin')}: {lp(product.origin)}
+        </div>
 
         <div className="product-card-footer">
           <div className="product-card-pricing">
@@ -78,11 +80,11 @@ export default function ProductCard({ product }) {
             onClick={handleAddToCart}
           >
             {added ? (
-              <span className="btn-success-text">Added ✓</span>
+              <span className="btn-success-text">{t('addedBtn')}</span>
             ) : (
               <>
                 <Plus size={16} />
-                <span>Add</span>
+                <span>{t('addBtn')}</span>
               </>
             )}
           </button>

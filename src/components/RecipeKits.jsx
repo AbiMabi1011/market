@@ -3,7 +3,7 @@ import { AppContext } from '../context/AppContext';
 import { Check, ShoppingCart, Clock, BookOpen, Sparkles } from 'lucide-react';
 
 export default function RecipeKits() {
-  const { recipeKits, products, addToCart } = useContext(AppContext);
+  const { recipeKits, products, addToCart, language, t, lp } = useContext(AppContext);
 
   // Maintain separate checklists for each kit: { [kitId]: { [productId]: true/false } }
   const [selectedIngredients, setSelectedIngredients] = useState(() => {
@@ -84,11 +84,9 @@ export default function RecipeKits() {
   return (
     <section className="recipe-kits-section container" id="recipes-section">
       <div className="section-header-centered">
-        <span className="section-accent-title">CHEF'S BUNDLES</span>
-        <h2 className="section-main-title">Gourmet Recipe Meal Kits</h2>
-        <p className="section-subtitle">
-          Enjoy chef-inspired recipes made easy. Select which ingredients you need, and add the entire bundle to your cart with a special discount.
-        </p>
+        <span className="section-accent-title">{t('chefsBundles')}</span>
+        <h2 className="section-main-title">{t('gourmetRecipeKits')}</h2>
+        <p className="section-subtitle">{t('recipeSubtitle')}</p>
       </div>
 
       <div className="recipe-kits-grid">
@@ -96,6 +94,7 @@ export default function RecipeKits() {
           const kitProducts = products.filter(p => kit.itemIds.includes(p.id));
           const totals = calculateKitTotals(kit);
           const isAdded = kitAddedAlert[kit.id];
+          const instructionsList = kit.instructions[language] || kit.instructions.en || [];
 
           return (
             <div key={kit.id} className="recipe-kit-card">
@@ -105,7 +104,7 @@ export default function RecipeKits() {
               >
                 <div className="recipe-kit-discount-badge">
                   <Sparkles size={14} />
-                  <span>Save {kit.discount}%</span>
+                  <span>{t('savePercent', { discount: kit.discount })}</span>
                 </div>
               </div>
 
@@ -113,20 +112,20 @@ export default function RecipeKits() {
                 <div className="recipe-meta-row">
                   <span className="recipe-meta-item">
                     <Clock size={14} />
-                    <span>20-30 mins</span>
+                    <span>{t('mins')}</span>
                   </span>
                   <span className="recipe-meta-item">
                     <BookOpen size={14} />
-                    <span>Easy Prep</span>
+                    <span>{t('easyPrep')}</span>
                   </span>
                 </div>
 
-                <h3 className="recipe-kit-title">{kit.name}</h3>
-                <p className="recipe-kit-description">{kit.description}</p>
+                <h3 className="recipe-kit-title">{lp(kit.name)}</h3>
+                <p className="recipe-kit-description">{lp(kit.description)}</p>
 
                 {/* Ingredients checklist */}
                 <div className="recipe-ingredients-checklist">
-                  <h4>Select Ingredients Needed:</h4>
+                  <h4>{t('selectIngredients')}</h4>
                   <div className="ingredients-list-grid">
                     {kitProducts.map(p => {
                       const isChecked = selectedIngredients[kit.id][p.id];
@@ -140,9 +139,9 @@ export default function RecipeKits() {
                             {isChecked && <Check size={12} color="#fff" strokeWidth={3} />}
                           </div>
                           <div className="ingredient-item-details">
-                            <span className="ingredient-item-name">{p.name}</span>
+                            <span className="ingredient-item-name">{lp(p.name)}</span>
                             <span className="ingredient-item-price">
-                              €{p.price.toFixed(2)} <span className="disc-price">(€{ (p.price * (1 - kit.discount/100)).toFixed(2) })</span>
+                              €{p.price.toFixed(2)} <span className="disc-price">(€{(p.price * (1 - kit.discount/100)).toFixed(2)})</span>
                             </span>
                           </div>
                         </div>
@@ -153,12 +152,14 @@ export default function RecipeKits() {
 
                 {/* Recipe Instructions Preview */}
                 <div className="recipe-instructions-preview">
-                  <h4>Instructions Preview:</h4>
+                  <h4>{t('instructionsPreview')}</h4>
                   <ol>
-                    {kit.instructions.slice(0, 2).map((step, idx) => (
+                    {instructionsList.slice(0, 2).map((step, idx) => (
                       <li key={idx}>{step}</li>
                     ))}
-                    <li className="more-steps-indicator">...and {kit.instructions.length - 2} more steps (provided on recipe card)</li>
+                    {instructionsList.length > 2 && (
+                      <li className="more-steps-indicator">{t('moreSteps', { count: instructionsList.length - 2 })}</li>
+                    )}
                   </ol>
                 </div>
 
@@ -171,7 +172,7 @@ export default function RecipeKits() {
                       )}
                     </div>
                     {totals.savings > 0 && (
-                      <span className="kit-savings-label">You save €{totals.savings.toFixed(2)}</span>
+                      <span className="kit-savings-label">{t('kitSavings', { savings: totals.savings.toFixed(2) })}</span>
                     )}
                   </div>
 
@@ -181,7 +182,7 @@ export default function RecipeKits() {
                     onClick={() => handleAddKit(kit)}
                   >
                     <ShoppingCart size={16} style={{ marginRight: '6px' }} />
-                    {isAdded ? 'Kit Added ✓' : `Add ${totals.selectedCount} Items`}
+                    {isAdded ? t('kitAdded') : t('addItems', { count: totals.selectedCount })}
                   </button>
                 </div>
               </div>

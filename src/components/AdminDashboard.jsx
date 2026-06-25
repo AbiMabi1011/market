@@ -9,7 +9,6 @@ import {
   Trash2, 
   Edit, 
   Play, 
-  RotateCcw, 
   Save, 
   X,
   AlertTriangle
@@ -22,7 +21,10 @@ export default function AdminDashboard() {
     addProduct, 
     updateProduct, 
     deleteProduct, 
-    updateOrderStatus 
+    updateOrderStatus,
+    t,
+    lp,
+    language
   } = useContext(AppContext);
 
   const [activeTab, setActiveTab] = useState('stats'); // stats, inventory, orders
@@ -38,7 +40,7 @@ export default function AdminDashboard() {
   const [newProdStock, setNewProdStock] = useState('20');
   const [newProdImage, setNewProdImage] = useState('');
   const [newProdDesc, setNewProdDesc] = useState('');
-  const [newProdOrigin, setNewProdOrigin] = useState('California, USA');
+  const [newProdOrigin, setNewProdOrigin] = useState('France');
   const [newProdAllergens, setNewProdAllergens] = useState('None');
   const [newProdOrganic, setNewProdOrganic] = useState(false);
   const [newProdGlutenFree, setNewProdGlutenFree] = useState(false);
@@ -84,7 +86,7 @@ export default function AdminDashboard() {
     setNewProdStock('20');
     setNewProdImage('');
     setNewProdDesc('');
-    setNewProdOrigin('California, USA');
+    setNewProdOrigin('France');
     setNewProdAllergens('None');
     setNewProdOrganic(false);
     setNewProdGlutenFree(false);
@@ -109,12 +111,23 @@ export default function AdminDashboard() {
     }
   };
 
+  const labelName = language === 'fr' ? 'Nom du Produit' : (language === 'ta' ? 'தயாரிப்பு பெயர்' : 'Product Name');
+  const labelCategory = language === 'fr' ? 'Catégorie' : (language === 'ta' ? 'பிரிவு' : 'Category');
+  const labelPrice = language === 'fr' ? 'Prix (€)' : (language === 'ta' ? 'விலை (€)' : 'Price (€)');
+  const labelOriginalPrice = language === 'fr' ? "Prix d'Origine (Optionnel)" : (language === 'ta' ? 'அசல் விலை (விருப்பம்)' : 'Original Price (Optional)');
+  const labelWeight = language === 'fr' ? 'Poids / Taille' : (language === 'ta' ? 'எடை / அளவு' : 'Weight / Size');
+  const labelStock = language === 'fr' ? 'Quantité en Stock' : (language === 'ta' ? 'இருப்பு எண்ணிக்கை' : 'Stock Count');
+  const labelImage = language === 'fr' ? "URL de l'Image" : (language === 'ta' ? 'படம் URL' : 'Image URL');
+  const labelDescription = language === 'fr' ? "Description de l'Article" : (language === 'ta' ? 'தயாரிப்பு விளக்கம்' : 'Item Description');
+  const labelOrigin = language === 'fr' ? 'Origine' : (language === 'ta' ? 'தயாரிப்பு இடம்' : 'Origin Country / Area');
+  const labelAllergens = language === 'fr' ? 'Allergènes' : (language === 'ta' ? 'ஒவ்வாமை எச்சரிக்கைகள்' : 'Allergen Warnings');
+
   return (
     <div className="admin-page-container container fade-in">
       <div className="admin-header-row">
         <div>
-          <span className="admin-badge">BACKEND PORTAL</span>
-          <h2>Epicure Store Administrator Dashboard</h2>
+          <span className="admin-badge">{t('backendPortal')}</span>
+          <h2>{t('adminDashboardTitle')}</h2>
         </div>
         <div className="admin-tabs">
           <button 
@@ -122,21 +135,21 @@ export default function AdminDashboard() {
             onClick={() => setActiveTab('stats')}
           >
             <BarChart3 size={16} />
-            <span>Overview & Stats</span>
+            <span>{t('overviewStats')}</span>
           </button>
           <button 
             className={`admin-tab-btn ${activeTab === 'inventory' ? 'active' : ''}`}
             onClick={() => { setActiveTab('inventory'); setEditingProduct(null); }}
           >
             <Package size={16} />
-            <span>Product Inventory</span>
+            <span>{t('productInventory')}</span>
           </button>
           <button 
             className={`admin-tab-btn ${activeTab === 'orders' ? 'active' : ''}`}
             onClick={() => setActiveTab('orders')}
           >
             <ClipboardList size={16} />
-            <span>Customer Orders ({pendingOrdersCount})</span>
+            <span>{t('customerOrders', { count: pendingOrdersCount })}</span>
           </button>
         </div>
       </div>
@@ -147,80 +160,80 @@ export default function AdminDashboard() {
           <div className="stats-dashboard-grid">
             <div className="stat-summary-card">
               <div className="card-top">
-                <span className="stat-lbl">TOTAL SALES REVENUE</span>
+                <span className="stat-lbl">{t('totalSalesRevenue')}</span>
                 <TrendingUp size={20} color="#C5A059" />
               </div>
               <div className="stat-val">€{totalRevenue.toFixed(2)}</div>
-              <div className="stat-footer-text">Calculated from {orders.length} simulated checkout orders</div>
+              <div className="stat-footer-text">{t('calculatedFromOrders', { count: orders.length })}</div>
             </div>
 
             <div className="stat-summary-card">
               <div className="card-top">
-                <span className="stat-lbl">ACTIVE ORDERS</span>
+                <span className="stat-lbl">{t('activeOrders')}</span>
                 <ClipboardList size={20} color="#0F382B" />
               </div>
               <div className="stat-val">{pendingOrdersCount}</div>
-              <div className="stat-footer-text">In packaging or delivery pipeline</div>
+              <div className="stat-footer-text">{t('packagingDeliveryPipeline')}</div>
             </div>
 
             <div className="stat-summary-card">
               <div className="card-top">
-                <span className="stat-lbl">STOCK ALERT WARNINGS</span>
+                <span className="stat-lbl">{t('stockAlertWarnings')}</span>
                 <AlertTriangle size={20} color={lowStockCount > 0 ? '#E05D5D' : '#C5A059'} />
               </div>
               <div className="stat-val" style={{ color: lowStockCount > 0 ? '#E05D5D' : '' }}>{lowStockCount}</div>
-              <div className="stat-footer-text">Items with stock level below 15 units</div>
+              <div className="stat-footer-text">{t('itemsBelowStock')}</div>
             </div>
           </div>
 
           <div className="sales-chart-section">
-            <h3>Weekly Sales Revenue Performance</h3>
-            <p>Mock breakdown of revenue generated by supermarket category segments:</p>
+            <h3>{t('weeklyRevenuePerformance')}</h3>
+            <p>{t('mockChartBreakdown')}</p>
             
             <div className="bar-chart-visualization">
               <div className="chart-bar-col">
                 <div className="bar-fill-wrapper">
                   <div className="bar-fill" style={{ height: '78%', backgroundColor: '#0F382B' }}>
-                    <span className="bar-tooltip">€780 (Dairy)</span>
+                    <span className="bar-tooltip">€780</span>
                   </div>
                 </div>
-                <span className="bar-label">Dairy & Cheese</span>
+                <span className="bar-label">{t('dairyCheese')}</span>
               </div>
 
               <div className="chart-bar-col">
                 <div className="bar-fill-wrapper">
                   <div className="bar-fill" style={{ height: '94%', backgroundColor: '#0f382b99' }}>
-                    <span className="bar-tooltip">€940 (Meat)</span>
+                    <span className="bar-tooltip">€940</span>
                   </div>
                 </div>
-                <span className="bar-label">Meat & Seafood</span>
+                <span className="bar-label">{t('meatSeafood')}</span>
               </div>
 
               <div className="chart-bar-col">
                 <div className="bar-fill-wrapper">
                   <div className="bar-fill" style={{ height: '52%', backgroundColor: '#C5A059' }}>
-                    <span className="bar-tooltip">€520 (Veg)</span>
+                    <span className="bar-tooltip">€520</span>
                   </div>
                 </div>
-                <span className="bar-label">Fruits & Veg</span>
+                <span className="bar-label">{t('fruitsVeg')}</span>
               </div>
 
               <div className="chart-bar-col">
                 <div className="bar-fill-wrapper">
                   <div className="bar-fill" style={{ height: '38%', backgroundColor: '#c5a059bb' }}>
-                    <span className="bar-tooltip">€380 (Bakery)</span>
+                    <span className="bar-tooltip">€380</span>
                   </div>
                 </div>
-                <span className="bar-label">Bakery & Pastry</span>
+                <span className="bar-label">{t('bakeryPastry')}</span>
               </div>
 
               <div className="chart-bar-col">
                 <div className="bar-fill-wrapper">
                   <div className="bar-fill" style={{ height: '62%', backgroundColor: '#1C1E1D' }}>
-                    <span className="bar-tooltip">€620 (Organic)</span>
+                    <span className="bar-tooltip">€620</span>
                   </div>
                 </div>
-                <span className="bar-label">Organic/Wellness</span>
+                <span className="bar-label">{t('organicWellness')}</span>
               </div>
             </div>
           </div>
@@ -231,11 +244,11 @@ export default function AdminDashboard() {
       {activeTab === 'inventory' && (
         <div className="admin-inventory-tab fade-in">
           <div className="inventory-header">
-            <h3>Supermarket Catalog Items ({products.length})</h3>
+            <h3>{t('supermarketCatalogItems', { count: products.length })}</h3>
             {!showAddForm && !editingProduct && (
               <button className="btn btn-primary" onClick={() => setShowAddForm(true)}>
                 <Plus size={16} style={{ marginRight: '6px' }} />
-                Add New Product
+                {t('addNewProduct')}
               </button>
             )}
           </div>
@@ -244,56 +257,56 @@ export default function AdminDashboard() {
           {showAddForm && (
             <form onSubmit={handleCreateProduct} className="admin-product-form slide-in-down">
               <div className="form-header">
-                <h4>✨ Create New Gourmet Catalog Item</h4>
+                <h4>✨ {t('createNewProductHeader')}</h4>
                 <button type="button" className="close-form-btn" onClick={resetForm}><X size={18} /></button>
               </div>
 
               <div className="form-fields-grid">
                 <div className="form-group">
-                  <label>Product Name</label>
+                  <label>{labelName}</label>
                   <input type="text" value={newProdName} onChange={e=>setNewProdName(e.target.value)} required placeholder="Organic Gala Apples" />
                 </div>
                 <div className="form-group">
-                  <label>Category</label>
+                  <label>{labelCategory}</label>
                   <select value={newProdCategory} onChange={e=>setNewProdCategory(e.target.value)}>
-                    <option>Fruits & Vegetables</option>
-                    <option>Dairy & Cheese</option>
-                    <option>Meat & Seafood</option>
-                    <option>Bakery & Pastry</option>
-                    <option>Organic & Wellness</option>
-                    <option>Pantry & Wine</option>
+                    <option value="Fruits & Vegetables">{language === 'fr' ? 'Fruits & Légumes' : (language === 'ta' ? 'பழங்கள் & காய்கறிகள்' : 'Fruits & Vegetables')}</option>
+                    <option value="Dairy & Eggs">{language === 'fr' ? 'Produits Laitiers & Œufs' : (language === 'ta' ? 'பால் & முட்டை' : 'Dairy & Eggs')}</option>
+                    <option value="Meat & Charcuterie">{language === 'fr' ? 'Viandes & Charcuterie' : (language === 'ta' ? 'இறைச்சி & சார்குட்டரி' : 'Meat & Charcuterie')}</option>
+                    <option value="Bakery & Pastry">{language === 'fr' ? 'Boulangerie & Pâtisserie' : (language === 'ta' ? 'ரொட்டி & பேஸ்ட்ரி' : 'Bakery & Pastry')}</option>
+                    <option value="Beverages">{language === 'fr' ? 'Boissons' : (language === 'ta' ? 'பானங்கள்' : 'Beverages')}</option>
+                    <option value="Household & Hygiene">{language === 'fr' ? 'Entretien & Hygiène' : (language === 'ta' ? 'வீட்டு உபயோகம் & சுகாதாரம்' : 'Household & Hygiene')}</option>
                   </select>
                 </div>
                 <div className="form-group">
-                  <label>Price ($)</label>
+                  <label>{labelPrice}</label>
                   <input type="number" step="0.01" value={newProdPrice} onChange={e=>setNewProdPrice(e.target.value)} required placeholder="4.99" />
                 </div>
                 <div className="form-group">
-                  <label>Original Price (Optional)</label>
+                  <label>{labelOriginalPrice}</label>
                   <input type="number" step="0.01" value={newProdOrigPrice} onChange={e=>setNewProdOrigPrice(e.target.value)} placeholder="6.50" />
                 </div>
                 <div className="form-group">
-                  <label>Weight / Size</label>
+                  <label>{labelWeight}</label>
                   <input type="text" value={newProdWeight} onChange={e=>setNewProdWeight(e.target.value)} required placeholder="500g or 4 Pack" />
                 </div>
                 <div className="form-group">
-                  <label>Stock Count</label>
+                  <label>{labelStock}</label>
                   <input type="number" value={newProdStock} onChange={e=>setNewProdStock(e.target.value)} required placeholder="25" />
                 </div>
                 <div className="form-group full-width">
-                  <label>Image URL</label>
+                  <label>{labelImage}</label>
                   <input type="text" value={newProdImage} onChange={e=>setNewProdImage(e.target.value)} placeholder="https://images.unsplash.com/..." />
                 </div>
                 <div className="form-group full-width">
-                  <label>Item Description</label>
-                  <textarea value={newProdDesc} onChange={e=>setNewProdDesc(e.target.value)} required placeholder="Detailed descriptions displayed inside the item modals..." />
+                  <label>{labelDescription}</label>
+                  <textarea value={newProdDesc} onChange={e=>setNewProdDesc(e.target.value)} required placeholder="..." />
                 </div>
                 <div className="form-group">
-                  <label>Origin Country / Area</label>
+                  <label>{labelOrigin}</label>
                   <input type="text" value={newProdOrigin} onChange={e=>setNewProdOrigin(e.target.value)} />
                 </div>
                 <div className="form-group">
-                  <label>Allergen Warnings</label>
+                  <label>{labelAllergens}</label>
                   <input type="text" value={newProdAllergens} onChange={e=>setNewProdAllergens(e.target.value)} />
                 </div>
               </div>
@@ -301,21 +314,21 @@ export default function AdminDashboard() {
               <div className="form-checkboxes-row">
                 <label className="checkbox-lbl">
                   <input type="checkbox" checked={newProdOrganic} onChange={e=>setNewProdOrganic(e.target.checked)} />
-                  🌱 Organic Certified
+                  {t('organicCertified')}
                 </label>
                 <label className="checkbox-lbl">
                   <input type="checkbox" checked={newProdGlutenFree} onChange={e=>setNewProdGlutenFree(e.target.checked)} />
-                  🌾 Gluten Free
+                  {t('glutenFree')}
                 </label>
                 <label className="checkbox-lbl">
                   <input type="checkbox" checked={newProdVegan} onChange={e=>setNewProdVegan(e.target.checked)} />
-                  🥑 Vegan Friendly
+                  {t('veganFriendlyForm')}
                 </label>
               </div>
 
               <div className="form-actions">
-                <button type="button" className="btn btn-secondary" onClick={resetForm}>Cancel</button>
-                <button type="submit" className="btn btn-primary">Save Product</button>
+                <button type="button" className="btn btn-secondary" onClick={resetForm}>{t('cancel')}</button>
+                <button type="submit" className="btn btn-primary">{t('saveProduct')}</button>
               </div>
             </form>
           )}
@@ -324,57 +337,57 @@ export default function AdminDashboard() {
           {editingProduct && (
             <form onSubmit={handleUpdateProductSubmit} className="admin-product-form slide-in-down">
               <div className="form-header">
-                <h4>✏️ Editing: {editingProduct.name}</h4>
+                <h4>✏️ {t('editProductHeader', { name: lp(editingProduct.name) })}</h4>
                 <button type="button" className="close-form-btn" onClick={() => setEditingProduct(null)}><X size={18} /></button>
               </div>
 
               <div className="form-fields-grid">
                 <div className="form-group">
-                  <label>Product Name</label>
-                  <input type="text" value={editingProduct.name} onChange={e=>setEditingProduct({...editingProduct, name: e.target.value})} required />
+                  <label>{labelName}</label>
+                  <input type="text" value={lp(editingProduct.name)} onChange={e=>setEditingProduct({...editingProduct, name: e.target.value})} required />
                 </div>
                 <div className="form-group">
-                  <label>Category</label>
-                  <select value={editingProduct.category} onChange={e=>setEditingProduct({...editingProduct, category: e.target.value})}>
-                    <option>Fruits & Vegetables</option>
-                    <option>Dairy & Cheese</option>
-                    <option>Meat & Seafood</option>
-                    <option>Bakery & Pastry</option>
-                    <option>Organic & Wellness</option>
-                    <option>Pantry & Wine</option>
+                  <label>{labelCategory}</label>
+                  <select value={lp(editingProduct.category)} onChange={e=>setEditingProduct({...editingProduct, category: e.target.value})}>
+                    <option value="Fruits & Vegetables">{language === 'fr' ? 'Fruits & Légumes' : (language === 'ta' ? 'பழங்கள் & காய்கறிகள்' : 'Fruits & Vegetables')}</option>
+                    <option value="Dairy & Eggs">{language === 'fr' ? 'Produits Laitiers & Œufs' : (language === 'ta' ? 'பால் & முட்டை' : 'Dairy & Eggs')}</option>
+                    <option value="Meat & Charcuterie">{language === 'fr' ? 'Viandes & Charcuterie' : (language === 'ta' ? 'இறைச்சி & சார்குட்டரி' : 'Meat & Charcuterie')}</option>
+                    <option value="Bakery & Pastry">{language === 'fr' ? 'Boulangerie & Pâtisserie' : (language === 'ta' ? 'ரொட்டி & பேஸ்ட்ரி' : 'Bakery & Pastry')}</option>
+                    <option value="Beverages">{language === 'fr' ? 'Boissons' : (language === 'ta' ? 'பானங்கள்' : 'Beverages')}</option>
+                    <option value="Household & Hygiene">{language === 'fr' ? 'Entretien & Hygiène' : (language === 'ta' ? 'வீட்டு உபயோகம் & சுகாதாரம்' : 'Household & Hygiene')}</option>
                   </select>
                 </div>
                 <div className="form-group">
-                  <label>Price ($)</label>
+                  <label>{labelPrice}</label>
                   <input type="number" step="0.01" value={editingProduct.price} onChange={e=>setEditingProduct({...editingProduct, price: parseFloat(e.target.value)})} required />
                 </div>
                 <div className="form-group">
-                  <label>Original Price (Optional)</label>
+                  <label>{labelOriginalPrice}</label>
                   <input type="number" step="0.01" value={editingProduct.originalPrice || ''} onChange={e=>setEditingProduct({...editingProduct, originalPrice: e.target.value ? parseFloat(e.target.value) : null})} />
                 </div>
                 <div className="form-group">
-                  <label>Weight / Size</label>
-                  <input type="text" value={editingProduct.weight} onChange={e=>setEditingProduct({...editingProduct, weight: e.target.value})} required />
+                  <label>{labelWeight}</label>
+                  <input type="text" value={lp(editingProduct.weight)} onChange={e=>setEditingProduct({...editingProduct, weight: e.target.value})} required />
                 </div>
                 <div className="form-group">
-                  <label>Stock Count</label>
+                  <label>{labelStock}</label>
                   <input type="number" value={editingProduct.stock} onChange={e=>setEditingProduct({...editingProduct, stock: parseInt(e.target.value)})} required />
                 </div>
                 <div className="form-group full-width">
-                  <label>Image URL</label>
+                  <label>{labelImage}</label>
                   <input type="text" value={editingProduct.image} onChange={e=>setEditingProduct({...editingProduct, image: e.target.value})} />
                 </div>
                 <div className="form-group full-width">
-                  <label>Description</label>
-                  <textarea value={editingProduct.description} onChange={e=>setEditingProduct({...editingProduct, description: e.target.value})} required />
+                  <label>{labelDescription}</label>
+                  <textarea value={lp(editingProduct.description)} onChange={e=>setEditingProduct({...editingProduct, description: e.target.value})} required />
                 </div>
               </div>
 
               <div className="form-actions">
-                <button type="button" className="btn btn-secondary" onClick={() => setEditingProduct(null)}>Cancel</button>
+                <button type="button" className="btn btn-secondary" onClick={() => setEditingProduct(null)}>{t('cancel')}</button>
                 <button type="submit" className="btn btn-primary">
                   <Save size={16} style={{ marginRight: '6px' }} />
-                  Save Changes
+                  {t('saveChanges')}
                 </button>
               </div>
             </form>
@@ -385,32 +398,36 @@ export default function AdminDashboard() {
             <table className="admin-inventory-table">
               <thead>
                 <tr>
-                  <th>Thumbnail</th>
-                  <th>Product Details</th>
-                  <th>Category</th>
-                  <th>Price</th>
-                  <th>Stock</th>
-                  <th>Actions</th>
+                  <th>{t('thumbnail')}</th>
+                  <th>{t('productDetails')}</th>
+                  <th>{language === 'fr' ? 'Catégorie' : (language === 'ta' ? 'பிரிவு' : 'Category')}</th>
+                  <th>{language === 'fr' ? 'Prix' : (language === 'ta' ? 'விலை' : 'Price')}</th>
+                  <th>{language === 'fr' ? 'Stock' : (language === 'ta' ? 'இருப்பு' : 'Stock')}</th>
+                  <th>{t('actions')}</th>
                 </tr>
               </thead>
               <tbody>
                 {products.map(p => (
                   <tr key={p.id}>
                     <td>
-                      <img src={p.image} alt={p.name} className="admin-table-thumb" />
+                      <img src={p.image} alt={lp(p.name)} className="admin-table-thumb" />
                     </td>
                     <td>
-                      <div className="tbl-prod-name">{p.name}</div>
-                      <div className="tbl-prod-meta">Weight: {p.weight} | Origin: {p.origin}</div>
+                      <div className="tbl-prod-name">{lp(p.name)}</div>
+                      <div className="tbl-prod-meta">
+                        {language === 'fr' 
+                          ? `Poids: ${lp(p.weight)} | Origine: ${lp(p.origin)}` 
+                          : (language === 'ta' ? `எடை: ${lp(p.weight)} | தயாரிப்பு இடம்: ${lp(p.origin)}` : `Weight: ${lp(p.weight)} | Origin: ${lp(p.origin)}`)}
+                      </div>
                     </td>
-                    <td><span className="tbl-category-badge">{p.category}</span></td>
+                    <td><span className="tbl-category-badge">{lp(p.category)}</span></td>
                     <td>
                       <strong>€{p.price.toFixed(2)}</strong>
                       {p.originalPrice && <span className="tbl-orig-price">€{p.originalPrice.toFixed(2)}</span>}
                     </td>
                     <td>
                       <span className={`tbl-stock-status ${p.stock <= 15 ? 'stock-low' : 'stock-good'}`}>
-                        {p.stock} units
+                        {t('units', { count: p.stock })}
                       </span>
                     </td>
                     <td>
@@ -434,13 +451,13 @@ export default function AdminDashboard() {
       {/* CUSTOMER ORDERS PIPELINE */}
       {activeTab === 'orders' && (
         <div className="admin-orders-tab fade-in">
-          <h3>Customer Orders Processing Pipeline ({orders.length})</h3>
-          <p>Advance the statuses of live customer orders to simulate preparing items and delivery tracking.</p>
+          <h3>{t('ordersProcessingPipeline', { count: orders.length })}</h3>
+          <p>{t('advanceStatusTip')}</p>
 
           {orders.length === 0 ? (
             <div className="empty-table-state">
               <ClipboardList size={30} color="#888" />
-              <p>No checkout orders have been placed yet in this session.</p>
+              <p>{t('noOrdersPlaced')}</p>
             </div>
           ) : (
             <div className="admin-orders-list-grid">
@@ -458,21 +475,21 @@ export default function AdminDashboard() {
 
                   <div className="order-card-body">
                     <div className="order-delivery-address">
-                      <strong>Deliver to:</strong> {order.deliveryDetails.address}, {order.deliveryDetails.city} ({order.deliveryDetails.type})
+                      <strong>{t('deliverToAdmin')}</strong> {order.deliveryDetails.address}, {order.deliveryDetails.city} ({order.deliveryDetails.type})
                     </div>
                     
                     <div className="order-items-mini-list">
                       {order.items.map(item => (
                         <div key={item.id} className="mini-item-row">
-                          <span>{item.quantity}x {item.name} ({item.weight})</span>
+                          <span>{item.quantity}x {lp(item.name)} ({lp(item.weight)})</span>
                           <span>€{(item.price * item.quantity).toFixed(2)}</span>
                         </div>
                       ))}
                     </div>
 
                     <div className="order-card-price-summary">
-                      <span>Total Paid: <strong>€{order.totals.total.toFixed(2)}</strong></span>
-                      <span>Payment: {order.paymentDetails.type} ({order.paymentDetails.cardNumber})</span>
+                      <span>{t('totalPaidAdmin')} <strong>€{order.totals.total.toFixed(2)}</strong></span>
+                      <span>{t('paymentAdmin')} {order.paymentDetails.type} ({order.paymentDetails.cardNumber})</span>
                     </div>
                   </div>
 
@@ -483,14 +500,14 @@ export default function AdminDashboard() {
                         onClick={() => advanceOrderStatus(order)}
                       >
                         <Play size={14} style={{ marginRight: '6px' }} />
-                        {order.status === 'Placed' && 'Start Preparing Fresh Items'}
-                        {order.status === 'Preparing' && 'Mark as Out for Delivery'}
-                        {order.status === 'Out for Delivery' && 'Complete & Deliver'}
+                        {order.status === 'Placed' && t('startPreparingItems')}
+                        {order.status === 'Preparing' && t('markOutDelivery')}
+                        {order.status === 'Out for Delivery' && t('completeDeliver')}
                       </button>
                     </div>
                   ) : (
                     <div className="order-card-footer completed-footer-label">
-                      <span>Order successfully processed and delivered ✓</span>
+                      <span>{t('orderDeliveredLabel')}</span>
                     </div>
                   )}
                 </div>
