@@ -265,7 +265,7 @@ export default function Checkout() {
                       <span className="cvv-lbl">CVV</span>
                     </div>
                     <div className="card-back-branding">
-                      <span>Epicure Market Premium Pay System</span>
+                      <span>Food City Express Pay System</span>
                     </div>
                   </div>
                 </div>

@@ -70,8 +70,8 @@ export default function Navbar({ onOpenCart }) {
             <Leaf size={24} className="logo-leaf" />
           </div>
           <div className="logo-text">
-            <span className="brand-title">EPICURE</span>
-            <span className="brand-subtitle">Gourmet Market</span>
+            <span className="brand-title">FOOD CITY</span>
+            <span className="brand-subtitle">Cargills Online</span>
           </div>
         </div>
 
@@ -168,8 +168,8 @@ export default function Navbar({ onOpenCart }) {
                 <div className="user-profile-summary">
                   <div className="avatar-placeholder">U</div>
                   <div className="user-text">
-                    <div className="user-name">Gourmet Customer</div>
-                    <div className="user-email">vip.member@epicure.com</div>
+                    <div className="user-name">Food City Customer</div>
+                    <div className="user-email">customer@foodcity.lk</div>
                   </div>
                 </div>
                 <div className="loyalty-status-card" style={{ borderColor: userTier.color }}>

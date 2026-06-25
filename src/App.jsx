@@ -123,14 +123,14 @@ function AppContent() {
                 gap: '30px'
               }}>
                 <div>
-                  <h3 style={{ color: 'white', fontSize: '28px', marginBottom: '14px', fontFamily: 'Outfit' }}>The Epicure Freshness Promise</h3>
+                  <h3 style={{ color: 'white', fontSize: '28px', marginBottom: '14px', fontFamily: 'Outfit' }}>The Food City Freshness Promise</h3>
                   <p style={{ color: '#DDD', fontSize: '14px', lineHeight: 1.6, marginBottom: '20px' }}>
-                    We guarantee that our organic avocados, wild salmon fillets, and fresh sourdough breads arrive at your doorstep in temperature-controlled compostable thermal packaging. If you are not 100% satisfied with the freshness of any item, we will issue a full refund immediately.
+                    We guarantee that all fresh vegetables, Kotmale dairy items, and fresh chicken cuts arrive at your doorstep in perfect chilled condition. If you are not 100% satisfied with the freshness of any item, we will replace it immediately, no questions asked.
                   </p>
                   <div style={{ display: 'flex', gap: '15px', fontSize: '12px' }}>
-                    <span>🌱 100% Carbon Neutral</span>
+                    <span>🇱🇰 100% Sri Lankan Sourced</span>
                     <span>❄️ Cold-Chain Guarded</span>
-                    <span>🐝 Zero Plastic Used</span>
+                    <span>🤝 Cargills Quality Guaranteed</span>
                   </div>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'center' }}>
@@ -273,26 +273,26 @@ function AppContent() {
         <div className="container">
           <div className="footer-grid">
             <div className="footer-about">
-              <h3>EPICURE MARKET</h3>
+              <h3>CARGILLS FOOD CITY</h3>
               <p>
-                Epicure Gourmet Market is a high-level digital shopping destination dedicated to providing local organic harvests, dry-aged beef, artisanal cheeses, and chef-curated dinner bundles. Delivered with eco-friendly packing in 1 hour.
+                Cargills Food City is Sri Lanka's leading supermarket chain, dedicated to providing fresh farm produce, daily essentials, baby care, and household cleaning products directly to your doorstep.
               </p>
-              <div className="footer-contact-item">📍 452 Gourmet Blvd, Suite 100, San Francisco, CA</div>
-              <div className="footer-contact-item">📞 +1 (800) 555-EPIC | ✉️ support@epicuremarket.com</div>
+              <div className="footer-contact-item">📍 40 York Street, Colombo 01, Sri Lanka</div>
+              <div className="footer-contact-item">📞 +94 (11) 2427777 | ✉️ support@cargillsfoodcity.lk</div>
             </div>
 
             <div className="footer-links">
               <h4>Departments</h4>
               <ul>
                 <li><a href="#" onClick={(e) => { e.preventDefault(); setView('shop'); }}>Fruits & Vegetables</a></li>
-                <li><a href="#" onClick={(e) => { e.preventDefault(); setView('shop'); }}>Dairy & Cheese</a></li>
+                <li><a href="#" onClick={(e) => { e.preventDefault(); setView('shop'); }}>Dairy & Eggs</a></li>
                 <li><a href="#" onClick={(e) => { e.preventDefault(); setView('shop'); }}>Meat & Seafood</a></li>
-                <li><a href="#" onClick={(e) => { e.preventDefault(); setView('shop'); }}>Bakery & Pastry</a></li>
+                <li><a href="#" onClick={(e) => { e.preventDefault(); setView('shop'); }}>Household & Cleaning</a></li>
               </ul>
             </div>
 
             <div className="footer-links">
-              <h4>Epicure Club</h4>
+              <h4>Food City Club</h4>
               <ul>
                 <li><a href="#" onClick={(e) => { e.preventDefault(); setView('profile'); }}>My Loyalty Account</a></li>
                 <li><a href="#" onClick={(e) => { e.preventDefault(); setView('profile'); }}>Points Vouchers</a></li>
@@ -312,7 +312,7 @@ function AppContent() {
           </div>
 
           <div className="footer-bottom">
-            <span>&copy; {new Date().getFullYear()} Epicure Gourmet Market. All Rights Reserved. Sourced Responsibly.</span>
+            <span>&copy; {new Date().getFullYear()} Cargills Food City. All Rights Reserved. Sourced Locally.</span>
             <span>Developed with React, Vite & Vanilla CSS</span>
           </div>
         </div>
