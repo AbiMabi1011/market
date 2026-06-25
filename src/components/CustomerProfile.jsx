@@ -56,7 +56,7 @@ export default function CustomerProfile() {
               <h4>Active VIP Benefits:</h4>
               <ul>
                 <li>✨ {userTier.discount > 0 ? `${userTier.discount * 100}% discount applied to everything` : 'Deductions apply on tier upgrades'}</li>
-                <li>🚚 Free 1-Hour Premium Express Delivery over $50</li>
+                <li>🚚 Free 1-Hour Premium Express Delivery over €50</li>
                 <li>🍓 Early booking slots for seasonal fresh arrivals</li>
               </ul>
             </div>
@@ -67,8 +67,8 @@ export default function CustomerProfile() {
             <h3>Redeem Loyalty Point Vouchers</h3>
             <div className="vouchers-list">
               {[
-                { name: '$10 Off Store Voucher', cost: 200, code: 'EPIC10' },
-                { name: '$20 Off Organic Grocery', cost: 350, code: 'EPIC20' },
+                { name: '10€ Off Store Voucher', cost: 200, code: 'EPIC10' },
+                { name: '20€ Off Grocery', cost: 350, code: 'EPIC20' },
                 { name: 'Free Premium Delivery Voucher', cost: 100, code: 'FREESHIP' }
               ].map(voucher => {
                 const isRedeemed = vouchersRedeemed.includes(voucher.name);
@@ -161,7 +161,7 @@ export default function CustomerProfile() {
                         <span className="past-order-id">Order ID: <strong>{order.id}</strong></span>
                         <span className="past-order-date">{order.date}</span>
                       </div>
-                      <span className="past-order-price">${order.totals.total.toFixed(2)}</span>
+                       <span className="past-order-price">€{order.totals.total.toFixed(2)}</span>
                     </div>
 
                     <div className="row-mid">

@@ -142,7 +142,7 @@ export default function RecipeKits() {
                           <div className="ingredient-item-details">
                             <span className="ingredient-item-name">{p.name}</span>
                             <span className="ingredient-item-price">
-                              ${p.price.toFixed(2)} <span className="disc-price">(${ (p.price * (1 - kit.discount/100)).toFixed(2) })</span>
+                              €{p.price.toFixed(2)} <span className="disc-price">(€{ (p.price * (1 - kit.discount/100)).toFixed(2) })</span>
                             </span>
                           </div>
                         </div>
@@ -165,13 +165,13 @@ export default function RecipeKits() {
                 <div className="recipe-kit-footer">
                   <div className="recipe-kit-pricing">
                     <div className="kit-price-row">
-                      <span className="kit-final-price">${totals.discountedTotal.toFixed(2)}</span>
+                      <span className="kit-final-price">€{totals.discountedTotal.toFixed(2)}</span>
                       {totals.savings > 0 && (
-                        <span className="kit-original-price">${totals.originalTotal.toFixed(2)}</span>
+                        <span className="kit-original-price">€{totals.originalTotal.toFixed(2)}</span>
                       )}
                     </div>
                     {totals.savings > 0 && (
-                      <span className="kit-savings-label">You save ${totals.savings.toFixed(2)}</span>
+                      <span className="kit-savings-label">You save €{totals.savings.toFixed(2)}</span>
                     )}
                   </div>
 

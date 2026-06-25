@@ -150,7 +150,7 @@ export default function AdminDashboard() {
                 <span className="stat-lbl">TOTAL SALES REVENUE</span>
                 <TrendingUp size={20} color="#C5A059" />
               </div>
-              <div className="stat-val">${totalRevenue.toFixed(2)}</div>
+              <div className="stat-val">€{totalRevenue.toFixed(2)}</div>
               <div className="stat-footer-text">Calculated from {orders.length} simulated checkout orders</div>
             </div>
 
@@ -181,7 +181,7 @@ export default function AdminDashboard() {
               <div className="chart-bar-col">
                 <div className="bar-fill-wrapper">
                   <div className="bar-fill" style={{ height: '78%', backgroundColor: '#0F382B' }}>
-                    <span className="bar-tooltip">$780 (Dairy)</span>
+                    <span className="bar-tooltip">€780 (Dairy)</span>
                   </div>
                 </div>
                 <span className="bar-label">Dairy & Cheese</span>
@@ -190,7 +190,7 @@ export default function AdminDashboard() {
               <div className="chart-bar-col">
                 <div className="bar-fill-wrapper">
                   <div className="bar-fill" style={{ height: '94%', backgroundColor: '#0f382b99' }}>
-                    <span className="bar-tooltip">$940 (Meat)</span>
+                    <span className="bar-tooltip">€940 (Meat)</span>
                   </div>
                 </div>
                 <span className="bar-label">Meat & Seafood</span>
@@ -199,7 +199,7 @@ export default function AdminDashboard() {
               <div className="chart-bar-col">
                 <div className="bar-fill-wrapper">
                   <div className="bar-fill" style={{ height: '52%', backgroundColor: '#C5A059' }}>
-                    <span className="bar-tooltip">$520 (Veg)</span>
+                    <span className="bar-tooltip">€520 (Veg)</span>
                   </div>
                 </div>
                 <span className="bar-label">Fruits & Veg</span>
@@ -208,7 +208,7 @@ export default function AdminDashboard() {
               <div className="chart-bar-col">
                 <div className="bar-fill-wrapper">
                   <div className="bar-fill" style={{ height: '38%', backgroundColor: '#c5a059bb' }}>
-                    <span className="bar-tooltip">$380 (Bakery)</span>
+                    <span className="bar-tooltip">€380 (Bakery)</span>
                   </div>
                 </div>
                 <span className="bar-label">Bakery & Pastry</span>
@@ -217,7 +217,7 @@ export default function AdminDashboard() {
               <div className="chart-bar-col">
                 <div className="bar-fill-wrapper">
                   <div className="bar-fill" style={{ height: '62%', backgroundColor: '#1C1E1D' }}>
-                    <span className="bar-tooltip">$620 (Organic)</span>
+                    <span className="bar-tooltip">€620 (Organic)</span>
                   </div>
                 </div>
                 <span className="bar-label">Organic/Wellness</span>
@@ -405,8 +405,8 @@ export default function AdminDashboard() {
                     </td>
                     <td><span className="tbl-category-badge">{p.category}</span></td>
                     <td>
-                      <strong>${p.price.toFixed(2)}</strong>
-                      {p.originalPrice && <span className="tbl-orig-price">${p.originalPrice.toFixed(2)}</span>}
+                      <strong>€{p.price.toFixed(2)}</strong>
+                      {p.originalPrice && <span className="tbl-orig-price">€{p.originalPrice.toFixed(2)}</span>}
                     </td>
                     <td>
                       <span className={`tbl-stock-status ${p.stock <= 15 ? 'stock-low' : 'stock-good'}`}>
@@ -465,13 +465,13 @@ export default function AdminDashboard() {
                       {order.items.map(item => (
                         <div key={item.id} className="mini-item-row">
                           <span>{item.quantity}x {item.name} ({item.weight})</span>
-                          <span>${(item.price * item.quantity).toFixed(2)}</span>
+                          <span>€{(item.price * item.quantity).toFixed(2)}</span>
                         </div>
                       ))}
                     </div>
 
                     <div className="order-card-price-summary">
-                      <span>Total Paid: <strong>${order.totals.total.toFixed(2)}</strong></span>
+                      <span>Total Paid: <strong>€{order.totals.total.toFixed(2)}</strong></span>
                       <span>Payment: {order.paymentDetails.type} ({order.paymentDetails.cardNumber})</span>
                     </div>
                   </div>

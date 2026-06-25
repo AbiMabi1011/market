@@ -43,7 +43,7 @@ export default function CartDrawer({ isOpen, onClose }) {
           <div className="shipping-progress-card">
             {amountNeededForFree > 0 ? (
               <p className="shipping-progress-text">
-                Add <strong>${amountNeededForFree.toFixed(2)}</strong> more for <strong>Free 1-Hour Delivery</strong>
+                Add <strong>€{amountNeededForFree.toFixed(2)}</strong> more for <strong>Free 1-Hour Delivery</strong>
               </p>
             ) : (
               <p className="shipping-progress-text text-success">
@@ -109,11 +109,11 @@ export default function CartDrawer({ isOpen, onClose }) {
 
                 <div className="cart-item-pricing">
                   <span className="cart-item-total-price">
-                    ${(item.price * item.quantity).toFixed(2)}
+                    €{(item.price * item.quantity).toFixed(2)}
                   </span>
                   {item.quantity > 1 && (
                     <span className="cart-item-unit-price">
-                      ${item.price.toFixed(2)} / ea
+                      €{item.price.toFixed(2)} / ea
                     </span>
                   )}
                 </div>
@@ -128,26 +128,26 @@ export default function CartDrawer({ isOpen, onClose }) {
             <div className="summary-details">
               <div className="summary-row">
                 <span>Subtotal</span>
-                <span>${subtotal.toFixed(2)}</span>
+                <span>€{subtotal.toFixed(2)}</span>
               </div>
 
               {userTier.discount > 0 && (
                 <div className="summary-row text-gold">
                   <span>{userTier.name} Discount (-{userTier.discount * 100}%)</span>
-                  <span>-${vipDiscountAmount.toFixed(2)}</span>
+                  <span>-€{vipDiscountAmount.toFixed(2)}</span>
                 </div>
               )}
 
               <div className="summary-row">
                 <span>1-Hour Premium Delivery</span>
-                <span>{deliveryFee === 0 ? 'FREE' : `$${deliveryFee.toFixed(2)}`}</span>
+                <span>{deliveryFee === 0 ? 'FREE' : `€${deliveryFee.toFixed(2)}`}</span>
               </div>
 
               <div className="summary-divider"></div>
 
               <div className="summary-row total-row">
                 <span>Estimated Total</span>
-                <span>${total.toFixed(2)}</span>
+                <span>€{total.toFixed(2)}</span>
               </div>
 
               <div className="loyalty-estimate-banner">

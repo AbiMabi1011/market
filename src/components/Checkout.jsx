@@ -8,15 +8,15 @@ export default function Checkout() {
   const [step, setStep] = useState(1); // 1: Delivery, 2: Payment
 
   // Step 1: Delivery States
-  const [address, setAddress] = useState('145 Premium Ridge Road, Apt 4B');
-  const [city, setCity] = useState('San Francisco');
-  const [zip, setZip] = useState('94105');
+  const [address, setAddress] = useState('12 Rue de la Paix, Apt 4B');
+  const [city, setCity] = useState('Paris');
+  const [zip, setZip] = useState('75002');
   const [deliveryType, setDeliveryType] = useState('express'); // express, scheduled
   const [deliverySlot, setDeliverySlot] = useState('10:00 AM - 12:00 PM');
 
   // Step 2: Payment States
   const [cardNumber, setCardNumber] = useState('');
-  const [cardHolder, setCardHolder] = useState('GOURMET CUSTOMER');
+  const [cardHolder, setCardHolder] = useState('CLIENT FOOD CITY');
   const [cardExpiry, setCardExpiry] = useState('');
   const [cardCvv, setCardCvv] = useState('');
   const [isFlipped, setIsFlipped] = useState(false);
@@ -180,7 +180,7 @@ export default function Checkout() {
                 >
                   <div className="option-header">
                     <span className="option-title">1-Hour Express Delivery</span>
-                    <span className="option-price">{deliveryFee === 0 ? 'FREE' : `$${deliveryFee}`}</span>
+                    <span className="option-price">{deliveryFee === 0 ? 'FREE' : `€${deliveryFee}`}</span>
                   </div>
                   <p className="option-desc">Our courier departs immediately with fresh insulation bags. Arrival within 60 minutes.</p>
                 </div>
@@ -330,7 +330,7 @@ export default function Checkout() {
                   Back
                 </button>
                 <button type="submit" className="btn btn-primary btn-large">
-                  Authorize & Place Order - ${total.toFixed(2)}
+                  Authorize & Place Order - €{total.toFixed(2)}
                 </button>
               </div>
             </form>
@@ -348,7 +348,7 @@ export default function Checkout() {
                     <span className="item-qty">{item.quantity}x</span>
                     <span className="item-name">{item.name}</span>
                   </div>
-                  <span className="item-total-price">${(item.price * item.quantity).toFixed(2)}</span>
+                  <span className="item-total-price">€{(item.price * item.quantity).toFixed(2)}</span>
                 </div>
               ))}
             </div>
@@ -358,21 +358,21 @@ export default function Checkout() {
             <div className="summary-prices">
               <div className="price-row">
                 <span>Items Subtotal</span>
-                <span>${subtotal.toFixed(2)}</span>
+                <span>€{subtotal.toFixed(2)}</span>
               </div>
               {userTier.discount > 0 && (
                 <div className="price-row discount-row">
                   <span>{userTier.name} Discount (-{userTier.discount * 100}%)</span>
-                  <span>-${vipDiscountAmount.toFixed(2)}</span>
+                  <span>-€{vipDiscountAmount.toFixed(2)}</span>
                 </div>
               )}
               <div className="price-row">
                 <span>Delivery Fee</span>
-                <span>{deliveryFee === 0 ? 'FREE' : `$${deliveryFee}`}</span>
+                <span>{deliveryFee === 0 ? 'FREE' : `€${deliveryFee}`}</span>
               </div>
               <div className="price-row total-row">
                 <span>Total Amount</span>
-                <span>${total.toFixed(2)}</span>
+                <span>€{total.toFixed(2)}</span>
               </div>
             </div>
 

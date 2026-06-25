@@ -56,7 +56,7 @@ export default function Navbar({ onOpenCart }) {
   return (
     <header className="navbar-container">
       <div className="navbar-top-banner">
-        <span>✨ 1-Hour Premium Express Delivery Available in Your Area &bull; Free Delivery over $50</span>
+        <span>✨ 1-Hour Premium Express Delivery Available in Your Area &bull; Free Delivery over €50</span>
         <div className="loyalty-banner-indicator" onClick={() => setView('profile')}>
           <Award size={14} color={userTier.color} className="bounce-animation" />
           <span>{userTier.name} ({loyaltyPoints} pts) &bull; <strong>{userTier.discount > 0 ? `${userTier.discount * 100}% Off Everything` : 'Earn Points for VIP Discounts'}</strong></span>
@@ -71,7 +71,7 @@ export default function Navbar({ onOpenCart }) {
           </div>
           <div className="logo-text">
             <span className="brand-title">FOOD CITY</span>
-            <span className="brand-subtitle">Cargills Online</span>
+            <span className="brand-subtitle">France Online</span>
           </div>
         </div>
 
@@ -169,7 +169,7 @@ export default function Navbar({ onOpenCart }) {
                   <div className="avatar-placeholder">U</div>
                   <div className="user-text">
                     <div className="user-name">Food City Customer</div>
-                    <div className="user-email">customer@foodcity.lk</div>
+                    <div className="user-email">service.client@foodcity.fr</div>
                   </div>
                 </div>
                 <div className="loyalty-status-card" style={{ borderColor: userTier.color }}>
@@ -220,7 +220,7 @@ export default function Navbar({ onOpenCart }) {
               )}
             </div>
             <span className="cart-total-price-label d-none-mobile">
-              ${cart.reduce((acc, item) => acc + (item.price * item.quantity), 0).toFixed(2)}
+              €{cart.reduce((acc, item) => acc + (item.price * item.quantity), 0).toFixed(2)}
             </span>
           </button>
         </div>

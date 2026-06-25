@@ -66,9 +66,9 @@ export default function ProductCard({ product }) {
 
         <div className="product-card-footer">
           <div className="product-card-pricing">
-            <span className="current-price">${product.price.toFixed(2)}</span>
+            <span className="current-price">€{product.price.toFixed(2)}</span>
             {product.originalPrice && (
-              <span className="original-price">${product.originalPrice.toFixed(2)}</span>
+              <span className="original-price">€{product.originalPrice.toFixed(2)}</span>
             )}
           </div>
 

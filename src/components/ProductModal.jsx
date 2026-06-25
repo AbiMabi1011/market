@@ -49,7 +49,7 @@ export default function ProductModal() {
 
             <div className="quality-assurance-box">
               <ShieldCheck size={18} color="#C5A059" />
-              <span>Sourced under Epicure quality regulations. Organic tracking code certified.</span>
+              <span>Sourced under Food City quality regulations. Organic tracking code certified.</span>
             </div>
           </div>
 
@@ -78,9 +78,9 @@ export default function ProductModal() {
             {/* Price & Weight */}
             <div className="modal-price-weight-row">
               <div className="modal-pricing">
-                <span className="current-price">${product.price.toFixed(2)}</span>
+                <span className="current-price">€{product.price.toFixed(2)}</span>
                 {product.originalPrice && (
-                  <span className="original-price">${product.originalPrice.toFixed(2)}</span>
+                  <span className="original-price">€{product.originalPrice.toFixed(2)}</span>
                 )}
               </div>
               <span className="weight-pill">{product.weight}</span>
@@ -144,7 +144,7 @@ export default function ProductModal() {
                   onClick={handleAddToCart}
                 >
                   <ShoppingBag size={18} style={{ marginRight: '8px' }} />
-                  {added ? 'Added to Cart ✓' : `Add to Cart - $${(product.price * quantity).toFixed(2)}`}
+                  {added ? 'Added to Cart ✓' : `Add to Cart - €${(product.price * quantity).toFixed(2)}`}
                 </button>
               </div>
             ) : (
