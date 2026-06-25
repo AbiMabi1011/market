@@ -1,0 +1,516 @@
+import React, { createContext, useState, useEffect } from 'react';
+
+export const AppContext = createContext();
+
+const DEFAULT_PRODUCTS = [
+  {
+    id: 1,
+    name: 'Artisanal Honey Truffle Goat Cheese',
+    category: 'Dairy & Cheese',
+    price: 12.50,
+    originalPrice: 15.00,
+    image: 'https://images.unsplash.com/photo-1486887396181-e0f717cb7778?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3', // placeholder premium food
+    rating: 4.9,
+    reviewsCount: 128,
+    stock: 24,
+    weight: '250g',
+    organic: true,
+    glutenFree: true,
+    vegan: false,
+    description: 'Creamy, tangy artisanal goat cheese blended with premium black summer truffle and organic wildflower honey. Perfect for charcuterie boards.',
+    origin: 'Provence, France',
+    calories: 290,
+    nutrition: { carbs: '8g', protein: '14g', fat: '22g' },
+    allergens: 'Milk (Lactose)'
+  },
+  {
+    id: 2,
+    name: 'Dry-Aged Wagyu Ribeye Steak',
+    category: 'Meat & Seafood',
+    price: 54.00,
+    originalPrice: 65.00,
+    image: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3',
+    rating: 5.0,
+    reviewsCount: 84,
+    stock: 12,
+    weight: '400g',
+    organic: false,
+    glutenFree: true,
+    vegan: false,
+    description: 'A5 grade Japanese Wagyu beef ribeye steak, aged for 28 days. Spectacular marbling, incredibly tender texture, and a rich, buttery flavor.',
+    origin: 'Kobe, Japan',
+    calories: 820,
+    nutrition: { carbs: '0g', protein: '68g', fat: '62g' },
+    allergens: 'None'
+  },
+  {
+    id: 3,
+    name: 'Organic Heirloom Tomatoes',
+    category: 'Fruits & Vegetables',
+    price: 6.99,
+    originalPrice: null,
+    image: 'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3',
+    rating: 4.7,
+    reviewsCount: 215,
+    stock: 80,
+    weight: '1kg',
+    organic: true,
+    glutenFree: true,
+    vegan: true,
+    description: 'Sweet, juicy multi-colored organic heirloom tomatoes freshly harvested from local sustainable farms. Vibrant in taste and color.',
+    origin: 'Napa Valley, California',
+    calories: 22,
+    nutrition: { carbs: '4.8g', protein: '1g', fat: '0.2g' },
+    allergens: 'None'
+  },
+  {
+    id: 4,
+    name: 'Artisanal Sourdough Bread',
+    category: 'Bakery & Pastry',
+    price: 7.50,
+    originalPrice: 8.50,
+    image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3',
+    rating: 4.8,
+    reviewsCount: 340,
+    stock: 15,
+    weight: '600g',
+    organic: true,
+    glutenFree: false,
+    vegan: true,
+    description: 'Traditionally fermented sourdough loaf with a crispy caramelized crust and a soft, airy, tangily delicious interior.',
+    origin: 'San Francisco, USA',
+    calories: 250,
+    nutrition: { carbs: '49g', protein: '9g', fat: '1.5g' },
+    allergens: 'Wheat (Gluten)'
+  },
+  {
+    id: 5,
+    name: 'Cold-Pressed Ceremonial Matcha',
+    category: 'Organic & Wellness',
+    price: 24.99,
+    originalPrice: 29.99,
+    image: 'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3',
+    rating: 4.9,
+    reviewsCount: 92,
+    stock: 45,
+    weight: '80g',
+    organic: true,
+    glutenFree: true,
+    vegan: true,
+    description: 'Ceremonial grade organic Japanese matcha green tea powder. Stone-ground and rich in L-theanine and powerful antioxidants.',
+    origin: 'Uji, Kyoto, Japan',
+    calories: 10,
+    nutrition: { carbs: '1.2g', protein: '1g', fat: '0.1g' },
+    allergens: 'None'
+  },
+  {
+    id: 6,
+    name: 'Wild-Caught Alaskan King Salmon',
+    category: 'Meat & Seafood',
+    price: 32.00,
+    originalPrice: null,
+    image: 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3',
+    rating: 4.9,
+    reviewsCount: 114,
+    stock: 18,
+    weight: '350g',
+    organic: false,
+    glutenFree: true,
+    vegan: false,
+    description: 'Sustainably wild-caught Alaskan King Salmon fillet. Rich in healthy omega-3 fatty acids, with a firm texture and buttery flavor profile.',
+    origin: 'Juneau, Alaska',
+    calories: 410,
+    nutrition: { carbs: '0g', protein: '46g', fat: '25g' },
+    allergens: 'Fish'
+  },
+  {
+    id: 7,
+    name: 'Cold-Pressed Royal Green Juice',
+    category: 'Organic & Wellness',
+    price: 8.90,
+    originalPrice: 9.90,
+    image: 'https://images.unsplash.com/photo-1610970881699-44a5587caa90?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3',
+    rating: 4.6,
+    reviewsCount: 75,
+    stock: 50,
+    weight: '500ml',
+    organic: true,
+    glutenFree: true,
+    vegan: true,
+    description: 'Fresh organic spinach, kale, green apple, cucumber, celery, ginger, and lemon cold-pressed together for maximum vitamin retention.',
+    origin: 'Local Farms',
+    calories: 120,
+    nutrition: { carbs: '26g', protein: '3g', fat: '0g' },
+    allergens: 'None'
+  },
+  {
+    id: 8,
+    name: 'Premium Extra Virgin Olive Oil',
+    category: 'Pantry & Wine',
+    price: 29.00,
+    originalPrice: null,
+    image: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3',
+    rating: 4.9,
+    reviewsCount: 153,
+    stock: 30,
+    weight: '750ml',
+    organic: true,
+    glutenFree: true,
+    vegan: true,
+    description: 'First cold press extra virgin olive oil made from single-origin hand-picked organic olives. Rich olive aroma with a slightly peppery finish.',
+    origin: 'Tuscany, Italy',
+    calories: 120, // per tbsp
+    nutrition: { carbs: '0g', protein: '0g', fat: '14g' },
+    allergens: 'None'
+  },
+  {
+    id: 9,
+    name: 'Belgian Truffle Assortment',
+    category: 'Bakery & Pastry',
+    price: 18.00,
+    originalPrice: 22.00,
+    image: 'https://images.unsplash.com/photo-1548907040-4d42b52125ca?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3',
+    rating: 4.8,
+    reviewsCount: 66,
+    stock: 20,
+    weight: '200g',
+    organic: false,
+    glutenFree: true,
+    vegan: false,
+    description: 'A decadent collection of hand-rolled Belgian dark chocolate truffles, filled with silky smooth chocolate ganache and dusted with premium cocoa.',
+    origin: 'Brussels, Belgium',
+    calories: 540,
+    nutrition: { carbs: '45g', protein: '6g', fat: '38g' },
+    allergens: 'Soy, Milk'
+  },
+  {
+    id: 10,
+    name: 'Fresh Organic Avocados',
+    category: 'Fruits & Vegetables',
+    price: 7.99,
+    originalPrice: null,
+    image: 'https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3',
+    rating: 4.7,
+    reviewsCount: 302,
+    stock: 90,
+    weight: '4 Pack',
+    organic: true,
+    glutenFree: true,
+    vegan: true,
+    description: 'Creamy Hass avocados grown organically. High in monounsaturated fats, dietary fiber, and vitamins. Perfect for salads and toast.',
+    origin: 'Michoacán, Mexico',
+    calories: 160, // per avocado
+    nutrition: { carbs: '8.5g', protein: '2g', fat: '15g' },
+    allergens: 'None'
+  }
+];
+
+const DEFAULT_RECIPE_KITS = [
+  {
+    id: 101,
+    name: 'Premium Truffle Mushroom & Cheese Sourdough Flatbread',
+    description: 'A gourmet lunch recipe combining artisan sourdough, creamy honey truffle goat cheese, and fresh heirloom tomatoes, drizzled with premium Tuscan olive oil.',
+    discount: 15, // 15% discount for buying all
+    image: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3',
+    itemIds: [1, 3, 4, 8], // Cheese, Tomatoes, Sourdough, Olive Oil
+    instructions: [
+      'Preheat oven to 200°C (390°F). Slice sourdough bread into thick slices.',
+      'Drizzle artisanal olive oil lightly over bread slices and bake for 5 mins until toasted.',
+      'Slice heirloom tomatoes thinly and place on top of toast.',
+      'Crumble the honey truffle goat cheese generously over the tomatoes.',
+      'Return to oven for 3 minutes until cheese is soft and slightly warm. Serve immediately.'
+    ]
+  },
+  {
+    id: 102,
+    name: 'Seared King Salmon with Fresh Tomatoes & Greens',
+    description: 'An elegant, keto-friendly dinner featuring crispy skin wild Alaskan King Salmon paired with organic heirloom tomatoes, fresh greens, and cold-pressed olive oil.',
+    discount: 12,
+    image: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3',
+    itemIds: [6, 3, 8], // Salmon, Tomatoes, Olive Oil
+    instructions: [
+      'Pat the Alaskan King Salmon fillets completely dry with a paper towel and season with sea salt.',
+      'Heat 1 tbsp of Premium Olive Oil in a pan over medium-high heat.',
+      'Place salmon skin-side down and sear for 4 minutes until skin is crispy.',
+      'Flip salmon and cook for another 2-3 minutes. Remove from heat.',
+      'Plate alongside sliced heirloom tomatoes, drizzled with olive oil and fresh pepper.'
+    ]
+  }
+];
+
+export const AppProvider = ({ children }) => {
+  const [products, setProducts] = useState(() => {
+    const saved = localStorage.getItem('epicure_products');
+    return saved ? JSON.parse(saved) : DEFAULT_PRODUCTS;
+  });
+
+  const [cart, setCart] = useState(() => {
+    const saved = localStorage.getItem('epicure_cart');
+    return saved ? JSON.parse(saved) : [];
+  });
+
+  const [orders, setOrders] = useState(() => {
+    const saved = localStorage.getItem('epicure_orders');
+    return saved ? JSON.parse(saved) : [];
+  });
+
+  const [theme, setTheme] = useState(() => {
+    return localStorage.getItem('epicure_theme') || 'light';
+  });
+
+  const [view, setView] = useState('home'); // home, shop, profile, admin, checkout
+  const [selectedProduct, setSelectedProduct] = useState(null); // for modal
+  const [searchQuery, setSearchQuery] = useState('');
+  const [loyaltyPoints, setLoyaltyPoints] = useState(() => {
+    const saved = localStorage.getItem('epicure_loyalty');
+    return saved ? parseInt(saved) : 240; // start with some points for demo
+  });
+
+  const [activeOrderTracking, setActiveOrderTracking] = useState(null);
+
+  // Sync to localStorage
+  useEffect(() => {
+    localStorage.setItem('epicure_products', JSON.stringify(products));
+  }, [products]);
+
+  useEffect(() => {
+    localStorage.setItem('epicure_cart', JSON.stringify(cart));
+  }, [cart]);
+
+  useEffect(() => {
+    localStorage.setItem('epicure_orders', JSON.stringify(orders));
+  }, [orders]);
+
+  useEffect(() => {
+    localStorage.setItem('epicure_theme', theme);
+    document.body.className = theme === 'dark' ? 'dark-theme' : 'light-theme';
+  }, [theme]);
+
+  useEffect(() => {
+    localStorage.setItem('epicure_loyalty', loyaltyPoints.toString());
+  }, [loyaltyPoints]);
+
+  const toggleTheme = () => {
+    setTheme(prev => prev === 'light' ? 'dark' : 'light');
+  };
+
+  // Cart operations
+  const addToCart = (product, quantity = 1) => {
+    setCart(prevCart => {
+      const existing = prevCart.find(item => item.id === product.id);
+      if (existing) {
+        return prevCart.map(item =>
+          item.id === product.id ? { ...item, quantity: item.quantity + quantity } : item
+        );
+      }
+      return [...prevCart, { ...product, quantity }];
+    });
+  };
+
+  const removeFromCart = (productId) => {
+    setCart(prevCart => prevCart.filter(item => item.id !== productId));
+  };
+
+  const updateCartQty = (productId, qty) => {
+    if (qty <= 0) {
+      removeFromCart(productId);
+      return;
+    }
+    setCart(prevCart =>
+      prevCart.map(item => item.id === productId ? { ...item, quantity: qty } : item)
+    );
+  };
+
+  const clearCart = () => {
+    setCart([]);
+  };
+
+  // Recipe Kit Operations: Adds all ingredients of a kit to the cart with optional discount applied
+  const addRecipeKitToCart = (kit) => {
+    const kitProducts = products.filter(p => kit.itemIds.includes(p.id));
+    setCart(prevCart => {
+      let updatedCart = [...prevCart];
+      kitProducts.forEach(product => {
+        const existing = updatedCart.find(item => item.id === product.id);
+        const priceToCharge = parseFloat((product.price * (1 - kit.discount / 100)).toFixed(2));
+        if (existing) {
+          updatedCart = updatedCart.map(item =>
+            item.id === product.id 
+              ? { ...item, price: priceToCharge, quantity: item.quantity + 1 } 
+              : item
+          );
+        } else {
+          updatedCart.push({ ...product, price: priceToCharge, quantity: 1, recipeDiscount: kit.discount });
+        }
+      });
+      return updatedCart;
+    });
+  };
+
+  // Product CRUD (Admin)
+  const addProduct = (newProd) => {
+    const id = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
+    const productWithId = {
+      ...newProd,
+      id,
+      rating: 5.0,
+      reviewsCount: 0,
+      originalPrice: newProd.originalPrice ? parseFloat(newProd.originalPrice) : null,
+      price: parseFloat(newProd.price),
+      stock: parseInt(newProd.stock || 20),
+      organic: !!newProd.organic,
+      glutenFree: !!newProd.glutenFree,
+      vegan: !!newProd.vegan,
+      nutrition: newProd.nutrition || { carbs: '-', protein: '-', fat: '-' }
+    };
+    setProducts(prev => [productWithId, ...prev]);
+  };
+
+  const updateProduct = (updatedProd) => {
+    setProducts(prev =>
+      prev.map(p => p.id === updatedProd.id ? { ...p, ...updatedProd } : p)
+    );
+    // Sync cart details as well if needed
+    setCart(prevCart =>
+      prevCart.map(item => {
+        const updated = updatedProd.id === item.id;
+        if (updated) {
+          return {
+            ...item,
+            name: updatedProd.name,
+            price: parseFloat(updatedProd.price),
+            image: updatedProd.image,
+            weight: updatedProd.weight
+          };
+        }
+        return item;
+      })
+    );
+  };
+
+  const deleteProduct = (id) => {
+    setProducts(prev => prev.filter(p => p.id !== id));
+    removeFromCart(id);
+  };
+
+  // Loyalty calculations
+  const getUserTier = () => {
+    if (loyaltyPoints >= 500) return { name: 'Platinum VIP', discount: 0.10, color: '#E5E4E2', pointsToNext: 0 };
+    if (loyaltyPoints >= 200) return { name: 'Gold Club', discount: 0.05, color: '#D4AF37', pointsToNext: 500 - loyaltyPoints };
+    return { name: 'Silver Member', discount: 0.00, color: '#C0C0C0', pointsToNext: 200 - loyaltyPoints };
+  };
+
+  // Order Placement
+  const placeOrder = (deliveryDetails, paymentDetails, totals) => {
+    const newOrder = {
+      id: 'EP-' + Math.floor(100000 + Math.random() * 900000),
+      date: new Date().toLocaleDateString('en-US', {
+        year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+      }),
+      items: [...cart],
+      deliveryDetails,
+      paymentDetails: {
+        cardHolder: paymentDetails.cardHolder,
+        cardNumber: '•••• •••• •••• ' + paymentDetails.cardNumber.slice(-4),
+        type: paymentDetails.cardNumber.startsWith('4') ? 'Visa' : 'Mastercard'
+      },
+      totals,
+      status: 'Placed', // Placed, Preparing, Out for Delivery, Delivered
+      statusTimeline: [
+        { label: 'Order Placed', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), completed: true },
+        { label: 'Preparing Fresh Items', time: '', completed: false },
+        { label: 'Out for Delivery', time: '', completed: false },
+        { label: 'Delivered', time: '', completed: false }
+      ]
+    };
+
+    // Calculate loyalty points earned: $1 = 1 point
+    const pointsEarned = Math.floor(totals.total);
+    setLoyaltyPoints(prev => prev + pointsEarned);
+
+    // Deduct stock
+    setProducts(prevProds =>
+      prevProds.map(p => {
+        const cartItem = cart.find(item => item.id === p.id);
+        if (cartItem) {
+          return { ...p, stock: Math.max(0, p.stock - cartItem.quantity) };
+        }
+        return p;
+      })
+    );
+
+    setOrders(prev => [newOrder, ...prev]);
+    setActiveOrderTracking(newOrder);
+    clearCart();
+    setView('profile'); // Send to dashboard to track
+  };
+
+  const updateOrderStatus = (orderId, nextStatus) => {
+    setOrders(prevOrders =>
+      prevOrders.map(order => {
+        if (order.id === orderId) {
+          const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          const timelineIndex = {
+            'Placed': 0,
+            'Preparing': 1,
+            'Out for Delivery': 2,
+            'Delivered': 3
+          }[nextStatus];
+
+          const updatedTimeline = order.statusTimeline.map((step, idx) => {
+            if (idx <= timelineIndex) {
+              return { ...step, completed: true, time: step.time || timestamp };
+            }
+            return step;
+          });
+
+          const updatedOrder = {
+            ...order,
+            status: nextStatus,
+            statusTimeline: updatedTimeline
+          };
+
+          if (activeOrderTracking && activeOrderTracking.id === orderId) {
+            setActiveOrderTracking(updatedOrder);
+          }
+
+          return updatedOrder;
+        }
+        return order;
+      })
+    );
+  };
+
+  return (
+    <AppContext.Provider value={{
+      products,
+      recipeKits: DEFAULT_RECIPE_KITS,
+      cart,
+      orders,
+      theme,
+      view,
+      selectedProduct,
+      searchQuery,
+      loyaltyPoints,
+      activeOrderTracking,
+      userTier: getUserTier(),
+      setView,
+      setSelectedProduct,
+      setSearchQuery,
+      toggleTheme,
+      addToCart,
+      removeFromCart,
+      updateCartQty,
+      clearCart,
+      addRecipeKitToCart,
+      addProduct,
+      updateProduct,
+      deleteProduct,
+      placeOrder,
+      updateOrderStatus,
+      setActiveOrderTracking
+    }}>
+      {children}
+    </AppContext.Provider>
+  );
+};
